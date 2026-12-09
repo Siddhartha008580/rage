@@ -1,0 +1,48 @@
+{
+  "overall": {
+    "hits": 3,
+    "n": 5,
+    "rate": 0.6,
+    "source_recall": 1.0,
+    "sources_found": 5,
+    "expected_sources": 5,
+    "avg_retrieval_ms": 28631.428610400144
+  },
+  "by_type": {
+    "conditional-rule": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 22817.367422000643
+    },
+    "cross-document": {
+      "hits": 0,
+      "n": 1,
+      "rate": 0.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 28757.816460999493
+    },
+    "single-fact": {
+      "hits": 0,
+      "n": 1,
+      "rate": 0.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 33234.216573000595
+    },
+    "sparse-table": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 33571.857142000226
+    },
+    "table-lookup": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 24775.885453999763
+    }
+  }
+}

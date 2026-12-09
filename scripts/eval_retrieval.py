@@ -274,6 +274,7 @@ def _validate_specs(value: Any) -> list[dict[str, Any]]:
         raise ValueError("evaluation file must contain a non-empty JSON array")
 
     specs = []
+    seen_ids: set[str] = set()
     for index, spec in enumerate(value):
         if not isinstance(spec, dict):
             raise ValueError(f"query {index + 1} must be a JSON object")
@@ -282,6 +283,14 @@ def _validate_specs(value: Any) -> list[dict[str, Any]]:
                 raise ValueError(
                     f"query {index + 1} must have a non-empty string {field!r}"
                 )
+        if spec["id"] in seen_ids:
+            raise ValueError(f"duplicate query id {spec['id']!r}")
+        seen_ids.add(spec["id"])
+        status = spec.get("status", "ready")
+        if status not in ("ready", "blocked"):
+            raise ValueError(
+                f"query {spec['id']!r} field 'status' must be 'ready' or 'blocked'"
+            )
         for field in (
             "expected_sources",
             "expected_any_sources",
@@ -302,8 +311,33 @@ def _validate_specs(value: Any) -> list[dict[str, Any]]:
                 f"query {spec['id']!r} field 'expected_pages' "
                 "must be a list of positive integers"
             )
+        expected_term_counts = spec.get("expected_term_counts", {})
+        if not isinstance(expected_term_counts, dict) or any(
+            not isinstance(term, str)
+            or not term.strip()
+            or type(count) is not int
+            or count < 1
+            for term, count in expected_term_counts.items()
+        ):
+            raise ValueError(
+                f"query {spec['id']!r} field 'expected_term_counts' "
+                "must map non-empty strings to positive integers"
+            )
         specs.append(spec)
     return specs
+
+
+def _load_specs(path: Path) -> list[dict[str, Any]]:
+    text = path.read_text(encoding="utf-8")
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError:
+        value = [
+            json.loads(line)
+            for line in text.splitlines()
+            if line.strip()
+        ]
+    return _validate_specs(value)
 
 
 def evaluate_one(
@@ -339,6 +373,7 @@ def evaluate_one(
     expected_sources = spec.get("expected_sources", [])
     expected_any_sources = spec.get("expected_any_sources", [])
     expected_terms = spec.get("expected_terms", [])
+    expected_term_counts = spec.get("expected_term_counts", {})
     expected_pages = spec.get("expected_pages", [])
     sources_found = [source for source in expected_sources if source in sources]
     sources_missing = [
@@ -353,6 +388,15 @@ def evaluate_one(
     terms_missing = [
         term for term in expected_terms if term.casefold() not in combined_text
     ]
+    term_counts_found = {
+        term: combined_text.count(term.casefold())
+        for term in expected_term_counts
+    }
+    term_counts_missing = {
+        term: count
+        for term, count in expected_term_counts.items()
+        if term_counts_found[term] < count
+    }
     pages_found = [page for page in expected_pages if page in pages]
     pages_missing = [page for page in expected_pages if page not in pages]
     sources_ok = not sources_missing and (
@@ -366,14 +410,16 @@ def evaluate_one(
         else None
     )
     terms_ok = not terms_missing
+    term_counts_ok = not term_counts_missing
     pages_ok = not pages_missing
 
     result = {
         "id": spec["id"],
         "type": spec["type"],
-        "hit": sources_ok and terms_ok and pages_ok,
+        "hit": sources_ok and terms_ok and term_counts_ok and pages_ok,
         "sources_ok": sources_ok,
         "terms_ok": terms_ok,
+        "term_counts_ok": term_counts_ok,
         "pages_ok": pages_ok,
         "sources_retrieved": sorted(sources),
         "expected_sources": expected_sources,
@@ -386,6 +432,9 @@ def evaluate_one(
         "expected_source_count": expected_source_count,
         "terms_found": terms_found,
         "terms_missing": terms_missing,
+        "expected_term_counts": expected_term_counts,
+        "term_counts_found": term_counts_found,
+        "term_counts_missing": term_counts_missing,
         "pages_retrieved": sorted(pages),
         "expected_pages": expected_pages,
         "pages_found": pages_found,
@@ -482,6 +531,8 @@ def _print_result(result: dict[str, Any]) -> None:
         extra += f" missing_any_source={result['expected_any_sources']}"
     if result["terms_missing"]:
         extra += f" missing_terms={result['terms_missing']}"
+    if result["term_counts_missing"]:
+        extra += f" missing_term_counts={result['term_counts_missing']}"
     if result["pages_missing"]:
         extra += f" missing_pages={result['pages_missing']}"
     print(
@@ -577,6 +628,11 @@ def main() -> None:
         action="store_true",
         help="include retrieved chunk metadata and matched expected terms for failures",
     )
+    parser.add_argument(
+        "--validate-only",
+        action="store_true",
+        help="validate the evaluation file without running retrieval",
+    )
     args = parser.parse_args()
 
     if args.top_k < 1:
@@ -584,9 +640,15 @@ def main() -> None:
     if len(set(args.modes)) != len(args.modes):
         parser.error("--modes must not contain duplicates")
 
-    specs = _validate_specs(json.loads(args.eval_file.read_text(encoding="utf-8")))
+    specs = _load_specs(args.eval_file)
     blocked_specs = [spec for spec in specs if spec.get("status") == "blocked"]
     specs = [spec for spec in specs if spec.get("status") != "blocked"]
+    if args.validate_only:
+        print(
+            f"Valid evaluation set: {len(specs)} scoreable, "
+            f"{len(blocked_specs)} blocked, {len(specs) + len(blocked_specs)} total"
+        )
+        return
     if not specs:
         parser.error("evaluation file has no scoreable queries")
     if blocked_specs:

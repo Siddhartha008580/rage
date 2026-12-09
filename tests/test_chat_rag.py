@@ -7,7 +7,11 @@ from src.chat_rag import (
     MAX_COMPLETION_TOKENS,
     SYSTEM_PROMPT,
     QueryPlan,
+    _low_confidence_reranking,
     _normalize_chunk,
+    _detect_corpus_sources_in_query,
+    _extract_query_anchors,
+    _is_heading_only_chunk,
     _select_retrieval_mode,
     ask_openrouter,
     build_context,
@@ -18,6 +22,7 @@ from src.chat_rag import (
     rerank_candidates,
     reciprocal_rank_fusion,
     retrieve_chunks,
+    run_one,
     run_interactive,
     select_best_per_source,
 )
@@ -25,6 +30,318 @@ from src.spectrag import ChunkGraph
 
 
 class ChatRagTests(unittest.TestCase):
+    def test_heading_only_chunk_filter_preserves_body_content(self) -> None:
+        heading = "[lovenox.pdf p.4]\n## 5.4 WARNINGS AND PRECAUTIONS"
+        body = (
+            "[lovenox.pdf p.4]\n## 5.4 WARNINGS AND PRECAUTIONS\n"
+            "Monitor platelet counts regularly during treatment."
+        )
+
+        self.assertTrue(_is_heading_only_chunk(heading))
+        self.assertFalse(_is_heading_only_chunk(body))
+
+    def test_heading_only_candidates_are_removed_before_reranking(self) -> None:
+        heading = {
+            "id": "heading",
+            "text": "## 5 WARNINGS AND PRECAUTIONS",
+        }
+        body = {
+            "id": "body",
+            "text": "Monitor platelet counts regularly during treatment.",
+            "rerank_score": 1.0,
+        }
+        plan = QueryPlan(
+            original_query="What does Section 5 say?",
+            standalone_query="What does Section 5 say?",
+            sub_queries=["What does Section 5 say?"],
+        )
+
+        with (
+            patch(
+                "src.chat_rag._gather_multi_query_candidates",
+                return_value=[heading, body],
+            ),
+            patch(
+                "src.chat_rag.rerank_candidates",
+                return_value=[body],
+            ) as rerank,
+            patch("src.chat_rag._normalize_chunk", side_effect=lambda hit: hit),
+            patch("src.chat_rag._enrich_multipage_continuations", side_effect=lambda hits, **kwargs: hits),
+        ):
+            chunks = retrieve_chunks(
+                plan.standalone_query,
+                1,
+                candidate_k=2,
+                query_plan=plan,
+            )
+
+        self.assertEqual([hit["id"] for hit in rerank.call_args.args[1]], ["body"])
+        self.assertEqual([hit["id"] for hit in chunks], ["body"])
+
+    def test_document_alias_resolves_to_canonical_source(self) -> None:
+        manifest = {
+            "documents": [
+                {
+                    "source": "s112.pdf",
+                    "title": "PROZAC",
+                    "aliases": ["PROZAC"],
+                }
+            ]
+        }
+        query = "Which contraindications are listed in the PROZAC label?"
+        with (
+            patch(
+                "src.chat_rag._get_corpus_manifest_full",
+                return_value=("", ["s112.pdf"], set()),
+            ),
+            patch("src.chat_rag.load_corpus_manifest", return_value=manifest),
+        ):
+            self.assertEqual(
+                _detect_corpus_sources_in_query(query, Path("index")),
+                ["s112.pdf"],
+            )
+            self.assertIn(
+                "s112.pdf",
+                _extract_query_anchors(query, index_dir=Path("index")),
+            )
+            self.assertEqual(
+                _detect_corpus_sources_in_query("PROZACology", Path("index")),
+                [],
+            )
+
+    def test_reference_enumeration_is_mainstream_and_preserves_citations(self) -> None:
+        query = "Which sections refer to Section 2.1?"
+        standalone_query = "Find matching references to Section 2.1"
+        plan = QueryPlan(
+            original_query=query,
+            standalone_query=standalone_query,
+            sub_queries=[standalone_query],
+        )
+        indexed_reference = {
+            "id": "guide-reference",
+            "text": "See Section 2.1 for required documentation.",
+            "metadata": {
+                "source": "guide.pdf",
+                "domain": "standards",
+                "pdf_page": 3,
+                "section": "Section 4",
+                "citation": "[guide.pdf p.3]",
+            },
+            "references": [
+                {
+                    "source_section": "Section 4",
+                    "source_page": 3,
+                    "target_kind": "Section",
+                    "target_id": "2.1",
+                    "text": "See Section 2.1 for required documentation.",
+                }
+            ],
+        }
+        diagnostics: list[str] = []
+        with (
+            patch(
+                "src.chat_rag.query_cross_references",
+                return_value=(True, [indexed_reference], False),
+            ) as query_references,
+            patch("src.chat_rag._retrieve_agentic") as agentic_retrieval,
+        ):
+            chunks = retrieve_chunks(
+                standalone_query,
+                2,
+                candidate_k=2,
+                query_plan=plan,
+                diagnostics=diagnostics,
+            )
+
+        query_references.assert_called_once()
+        self.assertEqual(query_references.call_args.kwargs["target_kind"], "Section")
+        self.assertEqual(query_references.call_args.kwargs["target_id"], "2.1")
+        agentic_retrieval.assert_not_called()
+        self.assertEqual(chunks[0]["source"], "guide.pdf")
+        self.assertEqual(chunks[0]["citation"], "[guide.pdf p.3]")
+        self.assertIn("Section 4 references Section 2.1", chunks[0]["context_text"])
+        self.assertTrue(any("informal references" in warning for warning in diagnostics))
+
+    def test_populated_reference_index_reports_no_match_without_similarity_fallback(self) -> None:
+        query = "Which sections refer to Section 9.9?"
+        plan = QueryPlan(
+            original_query=query,
+            standalone_query=query,
+            sub_queries=[query],
+        )
+        diagnostics: list[str] = []
+        with (
+            patch(
+                "src.chat_rag.query_cross_references",
+                return_value=(True, [], False),
+            ),
+            patch("src.chat_rag.check_target_in_corpus", return_value=False),
+            patch("src.chat_rag._retrieve_agentic") as agentic_retrieval,
+        ):
+            chunks = retrieve_chunks(
+                query,
+                2,
+                candidate_k=2,
+                retrieval_mode="agentic",
+                query_plan=plan,
+                diagnostics=diagnostics,
+            )
+
+        self.assertEqual(chunks, [])
+        agentic_retrieval.assert_not_called()
+        self.assertTrue(
+            any(
+                message.startswith("NO_REFERENCES_FOUND:")
+                and "No sections of" in message
+                for message in diagnostics
+            )
+        )
+
+    def test_empty_reference_result_discloses_extractor_coverage_gap(self) -> None:
+        query = "Which sections refer to Section 5.4?"
+        plan = QueryPlan(
+            original_query=query,
+            standalone_query=query,
+            sub_queries=[query],
+        )
+        diagnostics: list[str] = []
+        with (
+            patch(
+                "src.chat_rag.query_cross_references",
+                return_value=(True, [], False),
+            ),
+            patch(
+                "src.chat_rag.check_target_in_corpus",
+                return_value=True,
+            ) as check_target,
+            patch("src.chat_rag._retrieve_agentic") as agentic_retrieval,
+        ):
+            chunks = retrieve_chunks(
+                query,
+                2,
+                candidate_k=2,
+                query_plan=plan,
+                diagnostics=diagnostics,
+            )
+
+        self.assertEqual(chunks, [])
+        check_target.assert_called_once()
+        self.assertEqual(check_target.call_args.args[2], "5.4")
+        self.assertTrue(
+            any(message.startswith("REFERENCE_COVERAGE_GAP:") for message in diagnostics)
+        )
+        agentic_retrieval.assert_not_called()
+
+    def test_run_one_exposes_empty_structural_reference_result(self) -> None:
+        query = "Which sections refer to Section 9.9?"
+        plan = QueryPlan(
+            original_query=query,
+            standalone_query=query,
+            sub_queries=[query],
+        )
+
+        def retrieve_without_matches(*args, diagnostics=None, **kwargs):
+            diagnostics.append(
+                "NO_REFERENCES_FOUND: No indexed structural references were "
+                "found for Section 9.9. The structural-only extractor may "
+                "miss informal references."
+            )
+            return []
+
+        with (
+            patch("src.chat_rag.plan_logical_query", return_value=plan),
+            patch(
+                "src.chat_rag.retrieve_chunks",
+                side_effect=retrieve_without_matches,
+            ),
+        ):
+            result = run_one(query, decompose=False, verbose=False)
+
+        self.assertIn("No indexed structural references were found", result["error"])
+        self.assertTrue(
+            any(
+                message.startswith("NO_REFERENCES_FOUND:")
+                for message in result["retrieval_warnings"]
+            )
+        )
+
+    def test_unpopulated_reference_index_falls_back_and_mixed_query_merges(self) -> None:
+        query = "Which sections refer to Section 2.1?"
+        plan = QueryPlan(
+            original_query=query,
+            standalone_query=query,
+            sub_queries=[query],
+        )
+        ordinary_hit = {"id": "similarity-hit", "text": "Related content"}
+        fallback_diagnostics: list[str] = []
+        with (
+            patch(
+                "src.chat_rag.query_cross_references",
+                return_value=(False, [], False),
+            ),
+            patch(
+                "src.chat_rag._retrieve_agentic",
+                return_value=[ordinary_hit],
+            ) as agentic_retrieval,
+        ):
+            fallback_chunks = retrieve_chunks(
+                query,
+                2,
+                candidate_k=2,
+                retrieval_mode="agentic",
+                query_plan=plan,
+                diagnostics=fallback_diagnostics,
+            )
+        agentic_retrieval.assert_called_once()
+        self.assertEqual(fallback_chunks, [ordinary_hit])
+        self.assertTrue(
+            any("index is not populated" in message for message in fallback_diagnostics)
+        )
+
+        mixed_query = (
+            "Which sections refer to Section 2.1 and explain their requirements?"
+        )
+        mixed_plan = QueryPlan(
+            original_query=mixed_query,
+            standalone_query=mixed_query,
+            sub_queries=[mixed_query],
+        )
+        indexed_hit = {
+            "id": "structured-hit",
+            "text": "See Section 2.1.",
+            "metadata": {"source": "guide.pdf", "pdf_page": 3},
+            "references": [
+                {
+                    "source_section": "Section 4",
+                    "target_kind": "Section",
+                    "target_id": "2.1",
+                    "text": "See Section 2.1.",
+                }
+            ],
+        }
+        with (
+            patch(
+                "src.chat_rag.query_cross_references",
+                return_value=(True, [indexed_hit], False),
+            ),
+            patch(
+                "src.chat_rag._retrieve_agentic",
+                return_value=[ordinary_hit],
+            ),
+        ):
+            mixed_chunks = retrieve_chunks(
+                mixed_query,
+                2,
+                candidate_k=2,
+                retrieval_mode="agentic",
+                query_plan=mixed_plan,
+            )
+
+        self.assertEqual(
+            {chunk["id"] for chunk in mixed_chunks},
+            {"structured-hit", "similarity-hit"},
+        )
+
     def test_auto_retrieval_mode_uses_query_shape_not_stakes(self) -> None:
         def plan(query: str, *, is_complex: bool = False) -> QueryPlan:
             return QueryPlan(
@@ -83,7 +400,7 @@ class ChatRagTests(unittest.TestCase):
             "agentic",
         )
 
-    def test_table_row_context_uses_self_contained_row(self) -> None:
+    def test_table_row_context_uses_parent_when_available(self) -> None:
         normalized = _normalize_chunk(
             {
                 "id": "row-1",
@@ -96,7 +413,159 @@ class ChatRagTests(unittest.TestCase):
             }
         )
 
-        self.assertEqual(normalized["context_text"], normalized["text"])
+        self.assertEqual(
+            normalized["context_text"], "The full table with many rows"
+        )
+
+    def test_comparison_without_multiple_target_sources_keeps_sibling_evidence(self) -> None:
+        candidates = [
+            {
+                "id": "section-a",
+                "text": "first category requirement",
+                "metadata": {
+                    "source": "guide.pdf",
+                    "pdf_page": 1,
+                    "parent_id": "parent-a",
+                    "chunk_type": "prose",
+                },
+                "rerank_score": 1.0,
+                "subquery_scores": {"category one": 1.0, "category two": 0.2},
+            },
+            {
+                "id": "section-b",
+                "text": "second category exception",
+                "metadata": {
+                    "source": "guide.pdf",
+                    "pdf_page": 1,
+                    "parent_id": "parent-b",
+                    "chunk_type": "prose",
+                },
+                "rerank_score": 0.9,
+                "subquery_scores": {"category one": 0.1, "category two": 0.9},
+            },
+        ]
+        plan = QueryPlan(
+            original_query="Compare category one and category two",
+            standalone_query="Compare category one and category two",
+            sub_queries=["category one", "category two"],
+        )
+        with (
+            patch(
+                "src.chat_rag._gather_multi_query_candidates",
+                return_value=candidates,
+            ),
+            patch(
+                "src.chat_rag.rerank_candidates",
+                return_value=candidates,
+            ),
+        ):
+            chunks = retrieve_chunks(
+                plan.standalone_query,
+                2,
+                candidate_k=2,
+                query_plan=plan,
+            )
+
+        self.assertEqual({chunk["id"] for chunk in chunks}, {"section-a", "section-b"})
+
+    def test_low_confidence_retrieval_is_flagged_for_answer_disclosure(self) -> None:
+        plan = QueryPlan(
+            original_query="Find the policy",
+            standalone_query="Find the policy",
+            sub_queries=["Find the policy"],
+        )
+        diagnostic_messages: list[str] = []
+        with self.assertLogs("src.chat_rag", level="INFO") as logs:
+            with (
+                patch(
+                    "src.chat_rag._gather_multi_query_candidates",
+                    return_value=[
+                        {"id": "unrelated", "text": "Unrelated content"}
+                    ],
+                ),
+                patch(
+                    "src.chat_rag.rerank_candidates",
+                    return_value=[
+                        {
+                            "id": "unrelated",
+                            "text": "Unrelated content",
+                            "rerank_score": -0.4,
+                        }
+                    ],
+                ),
+            ):
+                chunks = retrieve_chunks(
+                    plan.standalone_query,
+                    1,
+                    candidate_k=1,
+                    query_plan=plan,
+                    diagnostics=diagnostic_messages,
+                )
+
+        self.assertEqual(len(chunks), 1)
+        self.assertTrue(chunks[0]["low_confidence"])
+        self.assertTrue(any("LOW_CONFIDENCE" in item for item in diagnostic_messages))
+        self.assertIn(
+            "top=-0.4000 gap=-0.4000",
+            "\n".join(logs.output),
+        )
+
+    def test_low_confidence_score_gap_uses_fifth_candidate(self) -> None:
+        reranked = [
+            {"id": f"hit-{index}", "rerank_score": score}
+            for index, score in enumerate([0.8, 0.7, 0.6, 0.5, 0.4])
+        ]
+
+        low_confidence, top_score, score_gap = _low_confidence_reranking(
+            reranked
+        )
+
+        self.assertTrue(low_confidence)
+        self.assertEqual(top_score, 0.8)
+        self.assertAlmostEqual(score_gap, 0.4)
+
+    def test_strong_source_anchor_filters_both_retrieval_channels(self) -> None:
+        plan = QueryPlan(
+            original_query="What does guide.pdf say about notices?",
+            standalone_query="What does guide.pdf say about notices?",
+            sub_queries=["What does guide.pdf say about notices?"],
+            anchors=["guide.pdf"],
+        )
+        candidates = [
+            {
+                "id": "guide-hit",
+                "text": "guide.pdf notice requirements",
+                "metadata": {
+                    "source": "guide.pdf",
+                    "pdf_page": 2,
+                    "citation": "[guide.pdf p.2]",
+                    "chunk_type": "prose",
+                },
+                "rerank_score": 1.0,
+            }
+        ]
+        with (
+            patch(
+                "src.chat_rag._anchor_source_filter",
+                return_value=["guide.pdf"],
+            ),
+            patch(
+                "src.chat_rag._gather_multi_query_candidates",
+                return_value=candidates,
+            ) as gather,
+            patch("src.chat_rag.rerank_candidates", return_value=candidates),
+        ):
+            retrieve_chunks(
+                plan.standalone_query,
+                1,
+                candidate_k=1,
+                query_plan=plan,
+            )
+
+        self.assertEqual(
+            gather.call_args.kwargs["where_options"]["sources"],
+            ["guide.pdf"],
+        )
 
     def test_retrieval_passes_domain_table_and_page_filters(self) -> None:
         metadata = {
@@ -319,7 +788,7 @@ class ChatRagTests(unittest.TestCase):
             use_llm=False,
         )
         unit_comparison = plan_logical_query(
-            "How is 'proof gallon' defined or used in 27 CFR 19, and does 27 CFR 25 use the same unit?",
+            "How is 'proof gallon' defined or used in Standard 19, and does Standard 25 use the same unit?",
             use_llm=False,
         )
         aspect_comparison = plan_logical_query(
@@ -327,7 +796,7 @@ class ChatRagTests(unittest.TestCase):
             use_llm=False,
         )
         standalone = plan_logical_query(
-            "What does 27 CFR Part 25 say about bottling?",
+            "What does Standard 25 say about bottling?",
             use_llm=False,
         )
 
@@ -339,8 +808,8 @@ class ChatRagTests(unittest.TestCase):
         self.assertTrue(parts_question.is_complex)
         self.assertTrue(unit_comparison.is_complex)
         self.assertEqual(len(unit_comparison.sub_queries), 2)
-        self.assertIn("27 CFR 19", unit_comparison.sub_queries[0])
-        self.assertIn("27 CFR 25", unit_comparison.sub_queries[1])
+        self.assertIn("Standard 19", unit_comparison.sub_queries[0])
+        self.assertIn("Standard 25", unit_comparison.sub_queries[1])
         self.assertTrue(aspect_comparison.is_complex)
         self.assertEqual(
             aspect_comparison.sub_queries,
@@ -442,6 +911,12 @@ class ChatRagTests(unittest.TestCase):
                 "compare warnings across labels",
                 2,
                 candidate_k=2,
+                query_plan=QueryPlan(
+                    original_query="compare warnings across labels",
+                    standalone_query="compare warnings across labels",
+                    sub_queries=["warnings across labels"],
+                    target_sources=["a.pdf", "b.pdf"],
+                ),
             )
 
         self.assertEqual({chunk["source"] for chunk in chunks}, {"a.pdf", "b.pdf"})
@@ -660,8 +1135,8 @@ class ChatRagTests(unittest.TestCase):
         self.assertNotIn("Partial answer", result["answer"])
         self.assertIn("couldn't produce a complete answer", result["answer"])
 
-    def test_cfr_questions_require_claim_support_verification(self) -> None:
-        self.assertTrue(is_high_stakes_query("What does 21 CFR Part 73 require?"))
+    def test_regulatory_questions_require_claim_support_verification(self) -> None:
+        self.assertTrue(is_high_stakes_query("What does Section 73 require?"))
 
     def test_context_uses_general_source_page_citation(self) -> None:
         context = build_context(

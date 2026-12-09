@@ -1,0 +1,4709 @@
+[
+  {
+    "id": "P-01",
+    "type": "single-fact",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "20 mg/day",
+      "morning",
+      "80 mg/day"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      3,
+      4,
+      21,
+      22,
+      23,
+      36
+    ],
+    "expected_pages": [
+      2,
+      3
+    ],
+    "pages_found": [
+      3
+    ],
+    "pages_missing": [
+      2
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 155328.9706610001
+  },
+  {
+    "id": "P-02",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "10+2.5",
+      "40+10"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      4,
+      5,
+      32,
+      37
+    ],
+    "expected_pages": [
+      5
+    ],
+    "pages_found": [
+      5
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 11560.415796999905
+  },
+  {
+    "id": "P-03",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "MAOIs",
+      "Pimozide",
+      "Thioridazine",
+      "QT"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      6,
+      8,
+      9,
+      14,
+      17,
+      25
+    ],
+    "expected_pages": [
+      6
+    ],
+    "pages_found": [
+      6
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7279.761381000071
+  },
+  {
+    "id": "P-04",
+    "type": "sparse-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Anxiety",
+      "2%"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      8,
+      12,
+      13,
+      19
+    ],
+    "expected_pages": [
+      13
+    ],
+    "pages_found": [
+      13
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7917.436868999857
+  },
+  {
+    "id": "P-05",
+    "type": "cross-reference",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Boxed Warning section of the package insert for Symbyax",
+      "Contraindications section of the package insert for Symbyax",
+      "Warnings and Precautions section of the package insert for Symbyax",
+      "Adverse Reactions section of the package insert for Symbyax"
+    ],
+    "terms_missing": [
+      "Drug Interactions section of the package insert for Symbyax"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      11,
+      23,
+      24
+    ],
+    "expected_pages": [
+      1,
+      2
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [
+      2
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 6464.028353000003
+  },
+  {
+    "id": "P-06",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf",
+      "s112.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Panic Disorder",
+      "10 mg/day",
+      "initial dose"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      5,
+      23
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7547.74521499985
+  },
+  {
+    "id": "P-07",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "entresto.pdf",
+      "humaria.pdf",
+      "s112.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "MDD",
+      "10 to 20 mg/day",
+      "OCD",
+      "10 mg/day"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      4,
+      7,
+      22
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6113.0851109999185
+  },
+  {
+    "id": "P-08",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "18 mg olanzapine",
+      "75 mg fluoxetine",
+      "Safety"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      5,
+      18,
+      21,
+      29,
+      31
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6663.3708080000815
+  },
+  {
+    "id": "P-09",
+    "type": "safety-warning",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "NSAIDs",
+      "aspirin",
+      "warfarin",
+      "gastrointestinal",
+      "bleeding"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      15,
+      17,
+      24,
+      27
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8425.375568999925
+  },
+  {
+    "id": "S-01",
+    "type": "single-fact",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "olanzapine",
+      "fluoxetine",
+      "12 mg/50 mg"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      19,
+      24,
+      29,
+      31,
+      35,
+      44,
+      46,
+      49
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 13000.46326000006
+  },
+  {
+    "id": "S-02",
+    "type": "cross-document",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf",
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf",
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 2,
+    "expected_source_count": 2,
+    "terms_found": [
+      "suicidal",
+      "elderly patients",
+      "dementia-related psychosis"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      6,
+      10,
+      11,
+      25,
+      27,
+      39,
+      42
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8432.754012000032
+  },
+  {
+    "id": "S-03",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "6 mg/25 mg",
+      "once daily in the evening"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      3,
+      4,
+      29,
+      36,
+      37,
+      44
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8826.1708240002
+  },
+  {
+    "id": "S-04",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "3 mg/25 mg",
+      "ages 10 to 17"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      18,
+      22,
+      23,
+      24,
+      29
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 10961.950412000078
+  },
+  {
+    "id": "S-05",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "entresto.pdf",
+      "imbruvica.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "3 mg/25 mg",
+      "6 mg/25 mg",
+      "Escalate dose cautiously"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      5,
+      7,
+      8,
+      23,
+      34
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7692.439527000033
+  },
+  {
+    "id": "S-06",
+    "type": "contraindication",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "within 5 weeks",
+      "within 14 days",
+      "serotonin syndrome"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      5,
+      14,
+      20,
+      37,
+      45
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6359.619257000077
+  },
+  {
+    "id": "S-07",
+    "type": "contraindication",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Pimozide",
+      "Thioridazine",
+      "QT interval prolongation"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      9,
+      15,
+      16,
+      17,
+      18,
+      19,
+      25,
+      41
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8228.856608000115
+  },
+  {
+    "id": "S-08",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf",
+      "lovenox.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "fasting blood glucose",
+      "fasting blood lipid testing",
+      "periodically"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      8,
+      10,
+      39
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7464.227699000048
+  },
+  {
+    "id": "S-09",
+    "type": "drug-interaction",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lovenox.pdf",
+      "sybyax.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "sources_found": [
+      "sybyax.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "NSAIDs",
+      "aspirin",
+      "warfarin",
+      "bleeding"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      11,
+      14,
+      15,
+      17,
+      25,
+      40,
+      47
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7828.606971999989
+  },
+  {
+    "id": "W-01",
+    "type": "boxed-warning",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "BLEEDING RISK",
+      "major or fatal bleeding",
+      "regular monitoring of INR"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      31
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6415.54234299997
+  },
+  {
+    "id": "W-02",
+    "type": "indication-and-limitation",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "venous thrombosis",
+      "pulmonary embolism",
+      "atrial fibrillation",
+      "no direct effect on an established thrombus"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      9,
+      10,
+      13,
+      16,
+      20,
+      24,
+      31
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6002.444452000191
+  },
+  {
+    "id": "W-03",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "daily INR",
+      "until stable",
+      "every 1 to 4 weeks"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      7,
+      8,
+      10,
+      11,
+      16
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6160.364485000173
+  },
+  {
+    "id": "W-04",
+    "type": "dosage-forms",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "5 mg",
+      "single-dose vial"
+    ],
+    "terms_missing": [
+      "1, 2, 2-1/2, 3, 4, 5, 6, 7-1/2, or 10 mg"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      8,
+      9
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 7514.743414000122
+  },
+  {
+    "id": "W-05",
+    "type": "exception",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Pregnancy"
+    ],
+    "terms_missing": [
+      "except in women with mechanical heart valves"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      9,
+      10,
+      16,
+      17,
+      18,
+      32,
+      33
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5602.20791100005
+  },
+  {
+    "id": "W-06",
+    "type": "single-fact",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [],
+    "terms_missing": [
+      "Knowledge of genotype",
+      "inform initial dose selection"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      5,
+      6,
+      12,
+      14,
+      18
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 5635.804753999992
+  },
+  {
+    "id": "W-07",
+    "type": "contraindication",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "humaria.pdf",
+      "imbruvica.pdf",
+      "lipitor.pdf",
+      "lovenox.pdf",
+      "s112.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "central nervous system (CNS) or eye",
+      "traumatic surgery",
+      "large open surfaces"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      5,
+      7,
+      8,
+      10,
+      13,
+      14,
+      25
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6962.502691999816
+  },
+  {
+    "id": "W-08",
+    "type": "indication-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "death",
+      "recurrent myocardial infarction",
+      "stroke",
+      "systemic embolization"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      5,
+      12,
+      13,
+      17,
+      26,
+      31
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7815.593395000178
+  },
+  {
+    "id": "W-09",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "sources_found": [
+      "warfarin.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Individualize dosing regimen",
+      "adjust based on INR response",
+      "every 1 to 4 weeks"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      5,
+      6,
+      7,
+      11,
+      21,
+      31,
+      32
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 12354.932297000005
+  },
+  {
+    "id": "A-01",
+    "type": "boxed-warning",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "high potential for abuse and misuse",
+      "substance use disorder",
+      "overdose and death"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      5,
+      14,
+      20,
+      22
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5731.924239000136
+  },
+  {
+    "id": "A-02",
+    "type": "single-fact",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Adults",
+      "20 mg once daily",
+      "morning"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      16,
+      17,
+      19,
+      22,
+      24
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5883.192839000003
+  },
+  {
+    "id": "A-03",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "dupixent.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "ages 6 to 17",
+      "10 mg once daily",
+      "30 mg once daily"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      5,
+      21,
+      29
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 11267.993152999907
+  },
+  {
+    "id": "A-04",
+    "type": "conditional-rule",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "aderall.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "higher plasma exposure",
+      "higher incidence of adverse reactions",
+      "weight loss"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      3,
+      4,
+      5,
+      13,
+      17,
+      22,
+      23,
+      24
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 5597.039440000117
+  },
+  {
+    "id": "A-05",
+    "type": "table-lookup",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "entresto.pdf",
+      "lovenox.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "15 mg once daily",
+      "Pediatric patients",
+      "5 mg once daily"
+    ],
+    "terms_missing": [
+      "Adults with severe renal impairment"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      13,
+      17,
+      18,
+      19
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6978.343824000149
+  },
+  {
+    "id": "A-06",
+    "type": "contraindication",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "within 14 days",
+      "monoamine oxidase inhibitors"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      6,
+      8,
+      10,
+      20,
+      22,
+      23
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6657.739683000045
+  },
+  {
+    "id": "A-07",
+    "type": "adverse-reaction-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "dupixent.pdf",
+      "humaria.pdf",
+      "s112.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "loss of appetite",
+      "insomnia",
+      "abdominal pain",
+      "emotional lability"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      13,
+      20,
+      24,
+      26
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7236.912514000096
+  },
+  {
+    "id": "A-08",
+    "type": "drug-interaction",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Alkalinizing agents",
+      "increase blood levels",
+      "Acidifying agents",
+      "reduce blood levels"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      10,
+      11,
+      14,
+      17,
+      18
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 13915.588131999812
+  },
+  {
+    "id": "A-09",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "sources_found": [
+      "aderall.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "serotonergic agents",
+      "overdosage",
+      "discontinue ADDERALL XR",
+      "supportive treatment"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      7,
+      10,
+      11,
+      14,
+      19,
+      20,
+      25,
+      39
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 16788.584817000126
+  },
+  {
+    "id": "L-01",
+    "type": "single-fact",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lipitor.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "10 or 20 mg once daily",
+      "10 mg to 80 mg once daily"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      8,
+      25,
+      26,
+      27
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7961.837156999991
+  },
+  {
+    "id": "L-02",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "lipitor.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "LDL-C reduction &gt;45%",
+      "40 mg once daily"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      16,
+      17,
+      24,
+      25,
+      26,
+      27,
+      29
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7828.461670000024
+  },
+  {
+    "id": "L-03",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "dupixent.pdf",
+      "lipitor.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "HeFH",
+      "10 mg once daily",
+      "10 to 20 mg once daily"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      9,
+      26,
+      27,
+      29
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5500.897700999985
+  },
+  {
+    "id": "L-04",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "humaria.pdf",
+      "lipitor.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "HoFH",
+      "10 to 80 mg once daily",
+      "HeFH",
+      "10 to 20 mg once daily"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      7,
+      9,
+      26,
+      27
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7369.873865000045
+  },
+  {
+    "id": "L-05",
+    "type": "administration-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lipitor.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "once daily",
+      "with or without food"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      16,
+      19,
+      25,
+      26,
+      31
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6235.749333000058
+  },
+  {
+    "id": "L-06",
+    "type": "contraindication",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lipitor.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Acute liver failure",
+      "decompensated cirrhosis"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      6,
+      7,
+      9,
+      14,
+      15,
+      18,
+      28
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8039.900688999978
+  },
+  {
+    "id": "L-07",
+    "type": "safety-warning",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "lipitor.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "renal impairment"
+    ],
+    "terms_missing": [
+      "age 65 years or greater",
+      "uncontrolled hypothyroidism",
+      "higher LIPITOR dosage"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      5,
+      10,
+      11,
+      14
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 8918.145818000085
+  },
+  {
+    "id": "L-08",
+    "type": "adverse-reactions",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lipitor.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "nasopharyngitis",
+      "arthralgia",
+      "diarrhea",
+      "pain in extremity",
+      "urinary tract infection"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      6,
+      7,
+      8,
+      9,
+      32
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8498.208198000157
+  },
+  {
+    "id": "L-09",
+    "type": "drug-interaction",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lipitor.pdf"
+    ],
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "sources_found": [
+      "lipitor.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "grapefruit juice",
+      "risk of myopathy and rhabdomyolysis",
+      "Rifampin",
+      "Administer simultaneously"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      5,
+      10,
+      11,
+      18,
+      19,
+      28
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8514.271778999955
+  },
+  {
+    "id": "H-01",
+    "type": "single-fact",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "40 mg",
+      "every other week"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      17,
+      32,
+      38,
+      45,
+      60,
+      61
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6169.076345000121
+  },
+  {
+    "id": "H-02",
+    "type": "weight-based-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "15 kg (33 lbs) to less than 30 kg (66 lbs)",
+      "20 mg every other week"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      19,
+      31,
+      37,
+      52,
+      53
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7506.206456999962
+  },
+  {
+    "id": "H-03",
+    "type": "boxed-warning",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "SERIOUS INFECTIONS",
+      "MALIGNANCY"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      3,
+      9,
+      10,
+      17,
+      23
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5152.508240000088
+  },
+  {
+    "id": "H-04",
+    "type": "weight-based-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "17 kg (37 lbs) to less than 40 kg (88 lbs)",
+      "20 mg every other week",
+      "40 kg (88 lbs) and greater",
+      "40 mg every other week"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      32,
+      44,
+      45
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 9466.188098999964
+  },
+  {
+    "id": "H-05",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "dupixent.pdf",
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "160 mg on Day 1",
+      "80 mg on Day 15",
+      "40 mg every other week starting on Day 29"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      16,
+      19,
+      42,
+      43,
+      44,
+      59
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7757.152881000138
+  },
+  {
+    "id": "H-06",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "entresto.pdf",
+      "humaria.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "160 mg on Day 1",
+      "80 mg on Day 15",
+      "40 mg every other week starting on Day 29",
+      "Day 57"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      5,
+      6,
+      16,
+      21,
+      43,
+      45,
+      46
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 17782.26920700013
+  },
+  {
+    "id": "H-07",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "80 mg initial dose",
+      "40 mg every other week",
+      "starting one week after initial dose"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      7,
+      49,
+      50,
+      60
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5735.179422000101
+  },
+  {
+    "id": "H-08",
+    "type": "indication-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Crohn's disease",
+      "6 years of age and older",
+      "ulcerative colitis",
+      "5 years of age and older"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      7,
+      12,
+      19,
+      25,
+      26,
+      27,
+      44,
+      46
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8059.8322929999995
+  },
+  {
+    "id": "H-09",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "sources_found": [
+      "humaria.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "test for latent TB",
+      "start treatment for TB prior to starting HUMIRA",
+      "Monitor all patients for active TB"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      5,
+      9,
+      10,
+      59,
+      61
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5314.735374999827
+  },
+  {
+    "id": "D-01",
+    "type": "single-fact",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "initial dose of 600 mg",
+      "two 300 mg injections",
+      "300 mg given every other week"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      5,
+      35
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5687.904744999969
+  },
+  {
+    "id": "D-02",
+    "type": "weight-based-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "15 to less than 30 kg",
+      "600 mg",
+      "300 mg Q4W"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      5,
+      20,
+      25,
+      31,
+      32,
+      34
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 9438.438755999869
+  },
+  {
+    "id": "D-03",
+    "type": "weight-based-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "30 to less than 60 kg",
+      "400 mg",
+      "200 mg Q2W"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      20,
+      25,
+      31,
+      34
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8661.77482299986
+  },
+  {
+    "id": "D-04",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "400 mg (two 200 mg injections)",
+      "200 mg every 2 weeks",
+      "600 mg (two 300 mg injections)",
+      "300 mg every 2 weeks"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      6
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7967.724179000015
+  },
+  {
+    "id": "D-05",
+    "type": "indication-eligibility",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "1 year and older",
+      "weighing at least 15 kg",
+      "eosinophilic esophagitis"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      3,
+      6,
+      14,
+      15,
+      26,
+      58
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 6258.040982000011
+  },
+  {
+    "id": "D-06",
+    "type": "indication-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "adult patients",
+      "chronic rhinosinusitis with nasal polyposis",
+      "add-on maintenance treatment"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      20,
+      21,
+      58
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6033.650394999995
+  },
+  {
+    "id": "D-07",
+    "type": "limitation-of-use",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "status asthmaticus"
+    ],
+    "terms_missing": [
+      "Not for the relief of acute bronchospasm"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      3,
+      8,
+      21,
+      44,
+      56,
+      58
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 6802.376056999947
+  },
+  {
+    "id": "D-08",
+    "type": "indication-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "adult patients",
+      "prurigo nodularis"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      15,
+      22,
+      27,
+      52,
+      53,
+      58
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7366.752530999975
+  },
+  {
+    "id": "D-09",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "sources_found": [
+      "dupixent.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "oral corticosteroid-dependent asthma",
+      "600 mg (two 300 mg injections)",
+      "300 mg every 2 weeks"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      8,
+      12,
+      20,
+      21,
+      36,
+      44,
+      58
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6721.149624999953
+  },
+  {
+    "id": "LOV-01",
+    "type": "boxed-warning",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lovenox.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "long-term or permanent paralysis",
+      "neuraxial anesthesia",
+      "spinal puncture"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      9,
+      10,
+      11,
+      12,
+      15,
+      17,
+      18,
+      41
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7869.873795000103
+  },
+  {
+    "id": "LOV-02",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "lovenox.pdf",
+      "sybyax.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "indwelling epidural catheters",
+      "NSAIDs",
+      "traumatic or repeated epidural or spinal punctures",
+      "spinal deformity or spinal surgery"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      9,
+      12,
+      15,
+      18,
+      30,
+      41
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6310.289872000112
+  },
+  {
+    "id": "LOV-03",
+    "type": "indication-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lovenox.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "abdominal surgery",
+      "hip replacement surgery",
+      "knee replacement surgery",
+      "severely restricted mobility"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      16,
+      29,
+      30,
+      31
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8452.819649000048
+  },
+  {
+    "id": "LOV-04",
+    "type": "contraindication",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lovenox.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Active major bleeding",
+      "History of heparin-induced thrombocytopenia (HIT) within the past 100 days",
+      "circulating antibodies"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      29
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6785.360293999929
+  },
+  {
+    "id": "LOV-05",
+    "type": "dosage-forms",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "lovenox.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "100 mg/mL concentration",
+      "30 mg/0.3 mL",
+      "40 mg/0.4 mL",
+      "150 mg/mL concentration"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      9,
+      23,
+      25,
+      40
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 7929.087014000061
+  },
+  {
+    "id": "LOV-06",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "humaria.pdf",
+      "imbruvica.pdf",
+      "lipitor.pdf",
+      "lovenox.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Severe Renal Impairment",
+      "creatinine clearance &lt;30 mL/min",
+      "Adjust dose"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      6,
+      15,
+      17,
+      21,
+      22,
+      26,
+      44,
+      51,
+      59
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5085.596403000181
+  },
+  {
+    "id": "LOV-07",
+    "type": "safety-warning",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lovenox.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Interchangeability with other heparins"
+    ],
+    "terms_missing": [
+      "Do not exchange with heparin or other LMWHs"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      11,
+      22,
+      24,
+      32,
+      33,
+      40
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7693.634594000059
+  },
+  {
+    "id": "LOV-08",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lovenox.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "increased risk",
+      "Women and their fetuses",
+      "Monitor more frequently",
+      "adjust dosage as needed"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      11,
+      12,
+      16,
+      19,
+      21,
+      25
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6778.765207000106
+  },
+  {
+    "id": "LOV-09",
+    "type": "adverse-reactions",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "lovenox.pdf"
+    ],
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "sources_found": [
+      "lovenox.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "bleeding",
+      "anemia",
+      "thrombocytopenia",
+      "injection site pain"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      16,
+      17
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 9176.30042299993
+  },
+  {
+    "id": "EN-01",
+    "type": "single-fact",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "entresto.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "sacubitril and valsartan",
+      "chronic heart failure"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      2,
+      6,
+      8,
+      9,
+      12,
+      20,
+      21
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 6157.407792999948
+  },
+  {
+    "id": "EN-02",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "entresto.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Adult Heart Failure",
+      "49/51 mg",
+      "97/103 mg"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6904.432194000037
+  },
+  {
+    "id": "EN-03",
+    "type": "weight-based-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "entresto.pdf",
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "less than 40 kg",
+      "1.6 mg/kg",
+      "2.3 mg/kg",
+      "3.1 mg/kg"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      7,
+      12,
+      44,
+      45,
+      48
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5099.756210999885
+  },
+  {
+    "id": "EN-04",
+    "type": "weight-based-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "entresto.pdf",
+      "humaria.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "at least 40 kg, less than 50 kg",
+      "24/26 mg",
+      "49/51 mg",
+      "72/78 mg"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      3,
+      7,
+      12,
+      19,
+      52,
+      53
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 9047.824944000013
+  },
+  {
+    "id": "EN-05",
+    "type": "weight-based-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "entresto.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "at least 50 kg",
+      "49/51 mg",
+      "97/103 mg"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      3,
+      12,
+      19
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5473.674069999788
+  },
+  {
+    "id": "EN-06",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "entresto.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "not currently taking an ACE inhibitor or ARB",
+      "severe renal impairment",
+      "moderate hepatic impairment",
+      "half the usually recommended starting dosage"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      3,
+      8,
+      18
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 5675.062619000073
+  },
+  {
+    "id": "EN-07",
+    "type": "contraindication",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "entresto.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "History of angioedema",
+      "previous ACEi or ARB therapy",
+      "Concomitant use with ACE inhibitors"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      15
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 6903.030574000013
+  },
+  {
+    "id": "EN-08",
+    "type": "boxed-warning",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "entresto.pdf",
+      "humaria.pdf",
+      "imbruvica.pdf",
+      "lipitor.pdf",
+      "lovenox.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "discontinue ENTRESTO as soon as possible",
+      "injury and death",
+      "developing fetus"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      4,
+      7,
+      13,
+      23,
+      24,
+      31,
+      40,
+      53
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 4795.051292999915
+  },
+  {
+    "id": "EN-09",
+    "type": "drug-interaction",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "entresto.pdf"
+    ],
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "sources_found": [
+      "entresto.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Potassium-sparing diuretics",
+      "increased serum potassium",
+      "NSAIDs",
+      "renal impairment",
+      "lithium toxicity"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      6,
+      9,
+      10,
+      11,
+      21
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 7485.661955000069
+  },
+  {
+    "id": "I-01",
+    "type": "indication-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "imbruvica.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "chronic lymphocytic leukemia (CLL)/Small lymphocytic lymphoma (SLL)",
+      "Waldenström's macroglobulinemia",
+      "chronic graft versus host disease"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      2,
+      8,
+      9,
+      32,
+      50,
+      54
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8117.206926000108
+  },
+  {
+    "id": "I-02",
+    "type": "single-fact",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "imbruvica.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "420 mg",
+      "orally once daily",
+      "CLL/SLL and WM"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      2,
+      22,
+      56
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 6262.793681999938
+  },
+  {
+    "id": "I-03",
+    "type": "conditional-rule",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "dupixent.pdf",
+      "humaria.pdf",
+      "imbruvica.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "12 years and older",
+      "420 mg",
+      "1 to less than 12 years of age",
+      "240 mg/m 2",
+      "up to a dose of 420 mg"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      2,
+      4,
+      5,
+      27,
+      32,
+      34,
+      36
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 14439.16622100005
+  },
+  {
+    "id": "I-04",
+    "type": "dosage-forms",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "imbruvica.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Capsules: 70 mg and 140 mg",
+      "Tablets: 140 mg, 280 mg, and 420 mg",
+      "Oral suspension: 70 mg/mL"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      34,
+      52,
+      53,
+      56
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8412.088120999897
+  },
+  {
+    "id": "I-05",
+    "type": "contraindication",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "imbruvica.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [],
+    "terms_missing": [
+      "None (4)"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      7,
+      16,
+      27,
+      55,
+      57
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 7183.305879000045
+  },
+  {
+    "id": "I-06",
+    "type": "safety-warning",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "humaria.pdf",
+      "imbruvica.pdf",
+      "lovenox.pdf",
+      "s112.pdf",
+      "warfarin.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [],
+    "terms_missing": [
+      "Monitor for bleeding",
+      "Monitor patients for fever and infections",
+      "Check complete blood counts monthly"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      7,
+      10,
+      12,
+      13,
+      14,
+      17,
+      26,
+      28
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [],
+    "pages_missing": [
+      1
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 6486.682744000063
+  },
+  {
+    "id": "I-07",
+    "type": "drug-interaction",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "imbruvica.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "CYP3A Inhibitors",
+      "Modify IMBRUVICA dose",
+      "Avoid coadministration with strong CYP3A inducers"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      5,
+      6,
+      30,
+      36,
+      37
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 8160.978672000056
+  },
+  {
+    "id": "I-08",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "entresto.pdf",
+      "imbruvica.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "severe hepatic impairment",
+      "Avoid use",
+      "mild or moderate impairment",
+      "reduce IMBRUVICA dose"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      7,
+      8,
+      32,
+      36,
+      51,
+      54,
+      55
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 12843.75734299988
+  },
+  {
+    "id": "I-09",
+    "type": "adverse-reaction-list",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "humaria.pdf",
+      "imbruvica.pdf",
+      "s112.pdf"
+    ],
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "sources_found": [
+      "imbruvica.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "most common (≥30%)",
+      "thrombocytopenia",
+      "diarrhea",
+      "fatigue",
+      "musculoskeletal pain",
+      "neutropenia"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      8,
+      9,
+      13,
+      14,
+      25,
+      32
+    ],
+    "expected_pages": [
+      1
+    ],
+    "pages_found": [
+      1
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 14608.227528000043
+  }
+]

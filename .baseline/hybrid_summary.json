@@ -1,34 +1,104 @@
 {
   "overall": {
-    "hits": 26,
-    "n": 38,
-    "rate": 0.6842105263157895
+    "hits": 34,
+    "n": 37,
+    "rate": 0.918918918918919,
+    "source_recall": 1.0,
+    "sources_found": 37,
+    "expected_sources": 37,
+    "avg_retrieval_ms": 22948.56406735144
   },
   "by_type": {
+    "calculation-rule": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 41538.455472999885
+    },
     "comparison": {
-      "hits": 7,
-      "n": 10,
-      "rate": 0.7
+      "hits": 2,
+      "n": 4,
+      "rate": 0.5,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 29014.786606749796
+    },
+    "conditional-rule": {
+      "hits": 6,
+      "n": 6,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 23997.976172666462
+    },
+    "cross-page-rule": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 39946.64501900024
+    },
+    "cross-reference": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 16584.470013999635
+    },
+    "definition": {
+      "hits": 4,
+      "n": 4,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 28044.075743750225
+    },
+    "exception": {
+      "hits": 5,
+      "n": 5,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 19328.14766060037
+    },
+    "label-requirement": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 13729.540328999974
     },
     "multi-hop": {
       "hits": 3,
-      "n": 8,
-      "rate": 0.375
+      "n": 4,
+      "rate": 0.75,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 19047.64847550018
     },
-    "refusal": {
-      "hits": 4,
-      "n": 6,
-      "rate": 0.6666666666666666
+    "recordkeeping": {
+      "hits": 2,
+      "n": 2,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 14974.551645000247
+    },
+    "rule-lookup": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 20763.426487000288
     },
     "single-fact": {
-      "hits": 7,
-      "n": 8,
-      "rate": 0.875
+      "hits": 2,
+      "n": 2,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 15145.703888000298
     },
-    "table": {
+    "table-lookup": {
       "hits": 5,
-      "n": 6,
-      "rate": 0.8333333333333334
+      "n": 5,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 22247.836692200148
     }
   }
 }

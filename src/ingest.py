@@ -3,7 +3,6 @@ from collections import Counter
 import glob
 import hashlib
 from html import escape, unescape
-from html.parser import HTMLParser
 import importlib.util
 import json
 import math
@@ -21,7 +20,6 @@ from urllib.parse import unquote
 
 try:
     from .ingest_fixes import (
-        build_page_index,
         clean_page_markdown,
         consistent_printed_labels,
         format_markdown,
@@ -35,7 +33,6 @@ try:
     )
 except ImportError:
     from ingest_fixes import (
-        build_page_index,
         clean_page_markdown,
         consistent_printed_labels,
         format_markdown,
@@ -75,8 +72,13 @@ try:
 except ImportError:
     from backends.native import extract_native_links
 
+try:
+    from .backends.ocria import extract_tables_by_page as extract_ocria_tables
+except ImportError:
+    from backends.ocria import extract_tables_by_page as extract_ocria_tables
+
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".xlsx"}
-CONVERSION_FORMAT_VERSION = 36
+CONVERSION_FORMAT_VERSION = 40
 PAGE_BREAK_PLACEHOLDER = "\n\n<!-- DOC_PAGE_BREAK -->\n\n"
 GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
 GROQ_IMAGE_BATCH_SIZE = 3
@@ -589,25 +591,27 @@ def _pdf_ocr_configuration() -> dict[str, str]:
 
 
 def _configured_pdf_table_backend() -> str:
-    backend = os.environ.get("PDF_TABLE_BACKEND", "unstructured").strip().lower()
+    backend = os.environ.get("PDF_TABLE_BACKEND", "ocria").strip().lower()
     if backend not in {
         "pdfplumber",
-        "unstructured",
+        "ocria",
         "hybrid",
         "table-transformer",
     }:
         raise ValueError(
-            "PDF_TABLE_BACKEND must be pdfplumber, unstructured, hybrid, "
+            "PDF_TABLE_BACKEND must be pdfplumber, ocria, hybrid, "
             "or table-transformer"
         )
     return backend
 
 
 def _configured_pdf_table_fallback() -> str:
-    fallback = os.environ.get("PDF_TABLE_FALLBACK", "none").strip().lower()
-    if fallback not in {"none", "unstructured", "camelot"}:
+    fallback = os.environ.get(
+        "PDF_TABLE_FALLBACK", "ocria"
+    ).strip().lower()
+    if fallback not in {"none", "ocria", "camelot"}:
         raise ValueError(
-            "PDF_TABLE_FALLBACK must be none, unstructured, or camelot"
+            "PDF_TABLE_FALLBACK must be none, ocria, or camelot"
         )
     return fallback
 
@@ -671,6 +675,21 @@ def atomic_write_text(destination: Path, content: str) -> None:
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
+
+
+def _remove_pdf_metadata_sidecars(
+    markdown_path: Path, warnings: list[str]
+) -> None:
+    for sidecar in (
+        markdown_path.with_suffix(".tables.json"),
+        markdown_path.with_suffix(".pages.json"),
+    ):
+        try:
+            sidecar.unlink(missing_ok=True)
+        except OSError as error:
+            warnings.append(
+                f"Could not remove obsolete PDF sidecar {sidecar}: {error}"
+            )
 
 
 def relative_output_path(path: Path, workspace: Path) -> str:
@@ -1317,6 +1336,193 @@ def _has_sparse_multilevel_header(
     )
 
 
+def _normalized_table_cell(value: str | None) -> str:
+    value = re.sub(r"<br\s*/?>", " ", value or "", flags=re.IGNORECASE)
+    value = re.sub(r"<[^>]*>", "", value)
+    value = unescape(value).casefold()
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", value).split())
+
+
+def _table_cell_signature(rows: list[list[str | None]]) -> tuple[str, ...]:
+    return tuple(
+        normalized
+        for row in rows
+        for cell in row
+        if (normalized := _normalized_table_cell(cell))
+    )
+
+
+def _replace_layout_markdown_tables(
+    markdown: str,
+    tables: list[dict[str, Any]],
+    page_number: int,
+    warnings: list[str],
+) -> str:
+    """Replace layout-parsed tables with extracted versions."""
+    lines = markdown.splitlines()
+    table_blocks: list[tuple[int, int]] = []
+    table_signatures: list[tuple[str, ...]] = []
+    index = 0
+    in_fenced_block = False
+    while index + 1 < len(lines):
+        if re.match(r"^\s*(```|~~~)", lines[index]):
+            in_fenced_block = not in_fenced_block
+            index += 1
+            continue
+        if (
+            in_fenced_block
+            or not re.match(r"^\s*\|.*\|\s*$", lines[index])
+            or not re.match(
+                r"^\s*\|(?:\s*:?-+:?\s*\|)+\s*$",
+                lines[index + 1],
+            )
+        ):
+            index += 1
+            continue
+
+        start = index
+        table_lines = [lines[index]]
+        index += 2
+        while index < len(lines) and re.match(
+            r"^\s*\|.*\|\s*$", lines[index]
+        ):
+            table_lines.append(lines[index])
+            index += 1
+        rows = [_markdown_table_cells(line) for line in table_lines]
+        table_blocks.append((start, index))
+        table_signatures.append(_table_cell_signature(rows))
+
+    def _render(table: dict[str, Any]) -> str:
+        if "merged_into_page" in table:
+            return (
+                f"*Table continuation on PDF page {page_number}; "
+                f"{table['merged_row_count']} rows were joined to the table "
+                f"on PDF page {table['merged_into_page']}.*"
+            )
+        complexity = _table_complexity_with_html(
+            table["rows"],
+            table.get("html", ""),
+            table.get("extractor", "pdfplumber"),
+        )
+        return _render_extracted_pdf_table(
+            table, complexity, page_number, warnings
+        )
+
+    sortable_tables = [
+        table for table in tables if "merged_into_page" not in table
+    ]
+    sortable_tables.sort(
+        key=lambda table: (table.get("bbox") or (0, 0, 0, 0))[1]
+    )
+
+    replacements: dict[int, tuple[int, str]] = {}
+    used_blocks: set[int] = set()
+    additions: list[str] = []
+    ocria_tables = [
+        table for table in sortable_tables
+        if table.get("extractor") == "ocria"
+    ]
+    other_tables = [
+        table for table in sortable_tables
+        if table.get("extractor") != "ocria"
+    ]
+    position_pairing = len(ocria_tables) == len(table_blocks)
+
+    for ocria_index, table in enumerate(ocria_tables):
+        signature = _table_cell_signature(table["rows"])
+        match_index = next(
+            (
+                block_index
+                for block_index, candidate in enumerate(table_signatures)
+                if (
+                    block_index not in used_blocks
+                    and signature
+                    and candidate == signature
+                )
+            ),
+            None,
+        )
+        if match_index is None and position_pairing:
+            block_index = ocria_index
+            if block_index not in used_blocks:
+                match_index = block_index
+        if match_index is None:
+            match_index = next(
+                (
+                    block_index
+                    for block_index in range(len(table_blocks))
+                    if block_index not in used_blocks
+                ),
+                None,
+            )
+        if match_index is None:
+            additions.append(_render(table))
+            warnings.append(
+                f"OCRIA table on PDF page {page_number} had no layout "
+                "anchor; appended at end of page"
+            )
+            continue
+
+        used_blocks.add(match_index)
+        start, end = table_blocks[match_index]
+        replacements[start] = (end, _render(table))
+
+    for table in other_tables:
+        signature = _table_cell_signature(table["rows"])
+        if not signature:
+            continue
+        match_index = next(
+            (
+                block_index
+                for block_index, candidate in enumerate(table_signatures)
+                if (
+                    block_index not in used_blocks
+                    and candidate == signature
+                )
+            ),
+            None,
+        )
+        if match_index is None:
+            if (
+                _table_to_markdown(table["rows"]) in markdown
+                or (table.get("html") and table["html"] in markdown)
+            ):
+                continue
+            warnings.append(
+                f"Extracted table on PDF page {page_number} from "
+                f"{table.get('extractor', 'unknown')} could not be matched "
+                "to a layout Markdown table; the layout table was retained"
+            )
+            continue
+        used_blocks.add(match_index)
+        start, end = table_blocks[match_index]
+        replacements[start] = (end, _render(table))
+
+    output: list[str] = []
+    index = 0
+    while index < len(lines):
+        replacement = replacements.get(index)
+        if replacement is None:
+            output.append(lines[index])
+            index += 1
+            continue
+        end, rendered = replacement
+        if output and output[-1].strip():
+            output.append("")
+        output.extend(rendered.splitlines())
+        if end < len(lines) and lines[end].strip():
+            output.append("")
+        index = end
+
+    if additions:
+        if output and output[-1].strip():
+            output.append("")
+        for rendered in additions:
+            output.extend(rendered.splitlines())
+            output.append("")
+    return "\n".join(output)
+
+
 def _table_complexity(rows: list[list[str | None]]) -> dict[str, Any]:
     columns = max((len(row) for row in rows), default=0)
     if not rows or not columns:
@@ -1357,6 +1563,30 @@ def _table_complexity(rows: list[list[str | None]]) -> dict[str, Any]:
         "score": score,
         "signals": signals,
     }
+
+
+def _table_complexity_with_html(
+    rows: list[list[str | None]], table_html: str, extractor: str
+) -> dict[str, Any]:
+    complexity = _table_complexity(rows)
+    if (
+        extractor == "ocria"
+        and re.search(
+            r"<(?:td|th)\b[^>]*\b(?:rowspan|colspan)\s*=",
+            table_html,
+            re.IGNORECASE,
+        )
+    ):
+        signals = list(complexity["signals"])
+        if "merged-cells" not in signals:
+            signals.append("merged-cells")
+        complexity = {
+            **complexity,
+            "is_complex": True,
+            "score": min(1.0, len(signals) / 4),
+            "signals": signals,
+        }
+    return complexity
 
 
 def _normalized_table_data(
@@ -1672,7 +1902,11 @@ def _pdf_table_artifacts(
                         _table_structure_quality(table),
                         3,
                     ),
-                    "complexity": _table_complexity(rows),
+                    "complexity": _table_complexity_with_html(
+                        rows,
+                        table.get("html", ""),
+                        table.get("extractor", "pdfplumber"),
+                    ),
                     "headers": headers,
                     "header_footnote_markers": _table_footnote_markers(
                         rows[: _table_header_row_count(rows)]
@@ -2840,201 +3074,53 @@ def _pdfplumber_tables_by_page(
     return tables_by_page
 
 
-class _HTMLTableRowsParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.rows: list[list[str]] = []
-        self._row: list[str] | None = None
-        self._cell_parts: list[str] | None = None
-
-    def handle_starttag(
-        self, tag: str, attrs: list[tuple[str, str | None]]
-    ) -> None:
-        if tag == "tr":
-            self._finish_row()
-            self._row = []
-        elif tag in {"th", "td"} and self._row is not None:
-            self._cell_parts = []
-        elif tag == "br" and self._cell_parts is not None:
-            self._cell_parts.append("\n")
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"th", "td"} and self._row is not None:
-            self._finish_cell()
-        elif tag == "tr":
-            self._finish_row()
-
-    def handle_data(self, data: str) -> None:
-        if self._cell_parts is not None:
-            self._cell_parts.append(data)
-
-    def close(self) -> None:
-        super().close()
-        self._finish_row()
-
-    def _finish_cell(self) -> None:
-        if self._row is None or self._cell_parts is None:
-            return
-        text = re.sub(
-            r"[ \t\r\f\v]+", " ", "".join(self._cell_parts)
-        )
-        self._row.append(text.strip())
-        self._cell_parts = None
-
-    def _finish_row(self) -> None:
-        if self._row is None:
-            return
-        self._finish_cell()
-        if self._row and any(cell for cell in self._row):
-            self.rows.append(self._row)
-        self._row = None
-
-
-def _unstructured_table_bbox(
-    coordinates: Any,
-    page_width: float,
-    page_height: float,
-) -> tuple[float, float, float, float] | None:
-    points = getattr(coordinates, "points", None)
-    system = getattr(coordinates, "system", None)
-    width = getattr(system, "width", None)
-    height = getattr(system, "height", None)
-    orientation = getattr(system, "orientation", None)
-    orientation_value = getattr(orientation, "value", None)
-    if (
-        not points
-        or not isinstance(width, (int, float))
-        or not isinstance(height, (int, float))
-        or width <= 0
-        or height <= 0
-        or not isinstance(orientation_value, (tuple, list))
-        or len(orientation_value) != 2
-    ):
-        return None
-
-    try:
-        points_xy = [
-            (float(point[0]), float(point[1]))
-            for point in points
-            if len(point) >= 2
-        ]
-    except (TypeError, ValueError, IndexError):
-        return None
-    if len(points_xy) < 3:
-        return None
-
-    x_orientation, y_orientation = orientation_value
-    x_values = [
-        x * page_width / width
-        if x_orientation >= 0
-        else page_width - x * page_width / width
-        for x, _ in points_xy
-    ]
-    y_values = [
-        y * page_height / height
-        if y_orientation < 0
-        else page_height - y * page_height / height
-        for _, y in points_xy
-    ]
-    bbox = (
-        min(x_values),
-        min(y_values),
-        max(x_values),
-        max(y_values),
-    )
-    return bbox if bbox[2] > bbox[0] and bbox[3] > bbox[1] else None
-
-
-def _unstructured_tables_by_page(
+def _ocria_tables_by_page(
     source: Path,
     warnings: list[str],
-    pages: set[int],
-    *,
-    strict: bool = False,
+    pages: set[int] | None = None,
 ) -> dict[int, list[dict[str, Any]]]:
-    try:
-        pdf_partition = importlib.import_module(
-            "unstructured.partition.pdf"
-        )
-        partition_pdf = getattr(pdf_partition, "partition_pdf", None)
-        if not callable(partition_pdf):
-            raise RuntimeError("Unstructured does not expose partition_pdf")
-        languages = [
-            language
-            for language in re.split(
-                r"[+,]",
-                os.environ.get(
-                    "PDF_OCR_LANGUAGES", PDF_OCR_LANGUAGES
-                ),
-            )
-            if language
-        ]
-        elements = partition_pdf(
-            filename=str(source),
-            strategy="hi_res",
-            infer_table_structure=True,
-            languages=languages,
-        )
-    except Exception as error:
-        if strict:
-            raise RuntimeError(
-                f"Unstructured table extraction failed: {error}"
-            ) from error
-        warnings.append(
-            f"Unstructured table extraction failed: {error}"
-        )
-        return {}
-
-    import pymupdf
-
-    tables_by_page: dict[int, list[dict[str, Any]]] = {}
-    with pymupdf.open(source) as document:
-        for element in elements:
-            if getattr(element, "category", None) != "Table":
-                continue
-            metadata = getattr(element, "metadata", None)
-            page_number = getattr(metadata, "page_number", None)
-            if (
-                not isinstance(page_number, int)
-                or page_number not in {page + 1 for page in pages}
-                or page_number > len(document)
-            ):
-                continue
-            page_index = page_number - 1
-            page = document[page_index]
-            bbox = _unstructured_table_bbox(
-                getattr(metadata, "coordinates", None),
-                page.rect.width,
-                page.rect.height,
-            )
-            html = getattr(metadata, "text_as_html", None)
-            if bbox is None or not isinstance(html, str) or not html.strip():
-                warnings.append(
-                    f"Unstructured table on PDF page {page_number} had no "
-                    "usable coordinates or HTML structure and was skipped"
-                )
-                continue
-            parser = _HTMLTableRowsParser()
-            parser.feed(html)
-            parser.close()
-            if not parser.rows:
-                warnings.append(
-                    f"Unstructured table on PDF page {page_number} had no "
-                    "readable rows and was skipped"
-                )
-                continue
-            page_tables = tables_by_page.setdefault(page_index, [])
-            page_tables.append(
-                {
-                    "bbox": bbox,
-                    "page_height": page.rect.height,
-                    "rows": parser.rows,
-                    "html": html,
-                    "table_index": len(page_tables) + 1,
-                    "extractor": "unstructured",
-                }
-            )
+    tables_by_page = extract_ocria_tables(source, pages, warnings)
+    for tables in tables_by_page.values():
+        for table in tables:
+            if not table.get("html"):
+                table["html"] = _table_to_html(table["rows"])
     return tables_by_page
+
+
+def _render_extracted_pdf_table(
+    table: dict[str, Any],
+    complexity: dict[str, Any],
+    page_number: int,
+    warnings: list[str],
+) -> str:
+    headers, normalized_rows, normalization_warnings = _normalized_table_data(
+        table["rows"]
+    )
+    table["complexity"] = complexity
+    table["normalized_headers"] = headers
+    table["normalized_rows"] = normalized_rows
+    table["normalization_warnings"] = normalization_warnings
+    warnings.extend(
+        f"Complex table on PDF page {page_number}: {warning}"
+        for warning in normalization_warnings
+    )
+
+    if table.get("extractor") == "ocria":
+        # Always prefer native HTML — even for continuations — because
+        # _table_to_html() rebuilds from rows and flattens rowspan/colspan.
+        return table.get("html") or _table_to_html(table["rows"])
+
+    if complexity["is_complex"]:
+        rendered = _render_normalized_table(headers, normalized_rows)
+        if table.get("extractor", "pdfplumber") == "pdfplumber":
+            warnings.append(
+                f"Complex table on PDF page {page_number} was normalized "
+                "into row-oriented Markdown; raw extraction is available "
+                "in the tables sidecar"
+            )
+        return rendered
+
+    return _table_to_markdown(table["rows"])
 
 
 def _camelot_tables_by_page(
@@ -3430,7 +3516,9 @@ def _merge_table_fallback(
         page: [dict(table) for table in tables]
         for page, tables in primary.items()
     }
-    fallback_label = fallback_name.capitalize()
+    fallback_label = (
+        "OCRia" if fallback_name == "ocria" else fallback_name.capitalize()
+    )
     for page_index, candidates in fallback.items():
         page_tables = merged.setdefault(page_index, [])
         for candidate in candidates:
@@ -3454,7 +3542,7 @@ def _merge_table_fallback(
             if candidate_quality > existing_quality + 0.1:
                 candidate["table_index"] = existing["table_index"]
                 candidate["alternative"] = {
-                    "extractor": existing.get("extractor", "unstructured"),
+                    "extractor": existing.get("extractor", "pdfplumber"),
                     "structure_score": round(existing_quality, 3),
                     "rows": existing["rows"],
                     "html": existing.get("html"),
@@ -3474,7 +3562,7 @@ def _merge_table_fallback(
                 warnings.append(
                     f"{fallback_label} alternative on PDF page "
                     f"{page_index + 1} was retained for audit; "
-                    "pdfplumber output was used"
+                    "the primary output was used"
                 )
     for page_tables in merged.values():
         for index, table in enumerate(page_tables, start=1):
@@ -3482,13 +3570,13 @@ def _merge_table_fallback(
     return merged
 
 
-def _merge_unstructured_fallback(
+def _merge_ocria_fallback(
     primary: dict[int, list[dict[str, Any]]],
     fallback: dict[int, list[dict[str, Any]]],
     warnings: list[str],
 ) -> dict[int, list[dict[str, Any]]]:
     return _merge_table_fallback(
-        primary, fallback, warnings, "unstructured"
+        primary, fallback, warnings, "ocria"
     )
 
 
@@ -3499,16 +3587,8 @@ def _pdf_tables_by_page(
     pages: set[int] | None = None,
 ) -> dict[int, list[dict[str, Any]]]:
     fallback_backend = _configured_pdf_table_fallback()
-    if backend == "unstructured":
-        import pymupdf
-
-        with pymupdf.open(source) as document:
-            candidate_pages = (
-                set(range(len(document))) if pages is None else pages
-            )
-        tables = _unstructured_tables_by_page(
-            source, warnings, candidate_pages, strict=True
-        )
+    if backend == "ocria":
+        tables = _ocria_tables_by_page(source, warnings, pages)
         if fallback_backend == "camelot":
             candidate_pages = _table_fallback_candidate_pages(source, tables)
             if pages is not None:
@@ -3526,7 +3606,7 @@ def _pdf_tables_by_page(
     try:
         pdfplumber_tables = _pdfplumber_tables_by_page(source, warnings)
     except Exception as error:
-        if fallback_backend not in {"unstructured", "camelot"}:
+        if fallback_backend not in {"ocria", "camelot"}:
             raise
         pdfplumber_error = error
         pdfplumber_tables = {}
@@ -3559,7 +3639,7 @@ def _pdf_tables_by_page(
                 fallback, transformed,
             )
 
-    if fallback_backend == "unstructured":
+    if fallback_backend == "ocria":
         if pdfplumber_error is not None:
             import pymupdf
 
@@ -3567,16 +3647,18 @@ def _pdf_tables_by_page(
                 candidate_pages = set(range(len(document)))
         else:
             candidate_pages = _table_fallback_candidate_pages(source, tables)
+        if pages is not None:
+            candidate_pages &= pages
         if candidate_pages:
-            unstructured_tables = _unstructured_tables_by_page(
+            ocria_tables = _ocria_tables_by_page(
                 source, warnings, candidate_pages,
             )
-            tables = _merge_unstructured_fallback(
-                tables, unstructured_tables, warnings,
+            tables = _merge_ocria_fallback(
+                tables, ocria_tables, warnings,
             )
         if pdfplumber_error is not None and not tables:
             raise RuntimeError(
-                "pdfplumber failed and Unstructured did not return usable "
+                "pdfplumber failed and OCRia did not return usable "
                 f"tables: {pdfplumber_error}"
             )
     elif fallback_backend == "camelot":
@@ -4124,6 +4206,16 @@ def convert_pdf_in_batches(
                                 page_number,
                                 warnings,
                             )
+                            if first_page in layout_results:
+                                cached_markdown = (
+                                    _replace_layout_markdown_tables(
+                                        cached_markdown,
+                                        page_tables,
+                                        page_number,
+                                        warnings,
+                                    )
+                                )
+                                atomic_write_text(checkpoint, cached_markdown)
                 except OSError:
                     cached_markdown = None
 
@@ -4169,6 +4261,20 @@ def convert_pdf_in_batches(
                             "verify against source)\n\n"
                             + ocr_text
                             + "\n"
+                        )
+                    page_tables = [
+                        table
+                        for table in tables_by_page.get(first_page, [])
+                        if "merged_into_page" in table
+                        or _table_structure_quality(table)
+                        >= MIN_REDACT_TABLE_QUALITY
+                    ]
+                    if page_tables:
+                        cached_markdown = _replace_layout_markdown_tables(
+                            cached_markdown,
+                            page_tables,
+                            page_number,
+                            warnings,
                         )
                     atomic_write_text(checkpoint, cached_markdown)
                     markdown_pages.append(cached_markdown)
@@ -4274,56 +4380,34 @@ def convert_pdf_in_batches(
                             f"{table['merged_into_page']}.*"
                         )
                     else:
+                        complexity = _table_complexity_with_html(
+                            table["rows"],
+                            table.get("html", ""),
+                            table.get("extractor", "pdfplumber"),
+                        )
                         # PATCH: value-table fast path
                         context = page_markdown.split(placeholder)[0]
-                        value = value_table_from_rows(
-                            table["rows"], context
-                        )
-                        if value is not None:
-                            table_markdown = value.markdown
-                            table["value_table"] = value.records
-                            warnings.extend(
-                                f"Table on PDF page {page_number}: {w}"
-                                for w in value.warnings
+                        if table.get("extractor") == "ocria":
+                            table_markdown = _render_extracted_pdf_table(
+                                table, complexity, page_number, warnings
                             )
                         else:
-                            complexity = _table_complexity(table["rows"])
-                            (
-                                headers,
-                                normalized_rows,
-                                normalization_warnings,
-                            ) = _normalized_table_data(table["rows"])
-                            table["complexity"] = complexity
-                            table["normalized_headers"] = headers
-                            table["normalized_rows"] = normalized_rows
-                            table["normalization_warnings"] = (
-                                normalization_warnings
+                            value = value_table_from_rows(
+                                table["rows"], context
                             )
-                            warnings.extend(
-                                f"Complex table on PDF page "
-                                f"{page_number}: {warning}"
-                                for warning in normalization_warnings
-                            )
-                            if complexity["is_complex"]:
-                                table_markdown = _render_normalized_table(
-                                    headers, normalized_rows
+                            if value is not None:
+                                table_markdown = value.markdown
+                                table["value_table"] = value.records
+                                warnings.extend(
+                                    f"Table on PDF page {page_number}: {w}"
+                                    for w in value.warnings
                                 )
-                                if (
-                                    table.get(
-                                        "extractor", "pdfplumber"
-                                    )
-                                    == "pdfplumber"
-                                ):
-                                    warnings.append(
-                                        f"Complex table on PDF page "
-                                        f"{page_number} was normalized "
-                                        "into row-oriented Markdown; "
-                                        "raw extraction is available in "
-                                        "the tables sidecar"
-                                    )
                             else:
-                                table_markdown = _table_to_markdown(
-                                    table["rows"]
+                                table_markdown = _render_extracted_pdf_table(
+                                    table,
+                                    complexity,
+                                    page_number,
+                                    warnings,
                                 )
                     if "continues_to_page" in table:
                         table_markdown += (
@@ -4441,12 +4525,6 @@ def convert_pdf_in_batches(
         )
     atomic_write_text(markdown_path, combined_markdown)
 
-    # PATCH: write .pages.json sidecar
-    atomic_write_text(
-        markdown_path.with_suffix(".pages.json"),
-        json.dumps(build_page_index(combined_markdown), indent=2) + "\n",
-    )
-
     table_artifacts = _pdf_table_artifacts(
         tables_by_page, markdown_pages
     )
@@ -4456,22 +4534,6 @@ def convert_pdf_in_batches(
         + ", ".join(table["unresolved_footnote_markers"])
         for table in table_artifacts
         if table["unresolved_footnote_markers"]
-    )
-    tables_path = markdown_path.with_suffix(".tables.json")
-    atomic_write_text(
-        tables_path,
-        json.dumps(
-            {
-                "schema_version": 1,
-                "source_file": source.name,
-                "table_backend": _configured_pdf_table_backend(),
-                "fallback_backend": _configured_pdf_table_fallback(),
-                "tables": table_artifacts,
-            },
-            indent=2,
-            ensure_ascii=False,
-        )
-        + "\n",
     )
     try:
         shutil.rmtree(progress_dir)
@@ -4519,8 +4581,6 @@ def convert_file(
     markdown_path = (
         workspace / "output" / "markdown" / output_subdir / f"{token}.md"
     )
-    tables_path = markdown_path.with_suffix(".tables.json")
-    pages_path = markdown_path.with_suffix(".pages.json")
     image_dir = markdown_path.parent / "images" / token
     warnings: list[str] = []
     try:
@@ -4606,12 +4666,6 @@ def convert_file(
             markdown = enriched_markdown
             atomic_write_text(markdown_path, markdown)
 
-        if source.suffix.lower() == ".pdf":
-            atomic_write_text(
-                pages_path,
-                json.dumps(build_page_index(markdown), indent=2) + "\n",
-            )
-
         image_files = sorted(
             path for path in image_dir.rglob("*") if path.is_file()
         )
@@ -4627,58 +4681,15 @@ def convert_file(
             ],
         }
         if source.suffix.lower() == ".pdf":
-            # PATCH: table and page sidecars are advisory; warn if missing
-            if not tables_path.is_file():
-                warnings.append(
-                    "PDF conversion completed without a .tables.json "
-                    "sidecar; table audit data is unavailable"
-                )
-            else:
-                try:
-                    tables_content = tables_path.read_text(encoding="utf-8")
-                    table_document = json.loads(tables_content)
-                    record["tables"] = {
-                        "status": "converted",
-                        "output": relative_output_path(tables_path, workspace),
-                        "output_sha256": hashlib.sha256(
-                            tables_content.encode("utf-8")
-                        ).hexdigest(),
-                        "count": len(table_document.get("tables", [])),
-                    }
-                except (OSError, json.JSONDecodeError) as error:
-                    warnings.append(
-                        f"PDF table sidecar could not be validated: {error}"
-                    )
-            if not pages_path.is_file():
-                warnings.append(
-                    "PDF conversion completed without a .pages.json "
-                    "sidecar; page index is unavailable"
-                )
-            else:
-                try:
-                    pages_content = pages_path.read_text(encoding="utf-8")
-                    page_index = json.loads(pages_content)
-                    record["pages"] = {
-                        "status": "converted",
-                        "output": relative_output_path(
-                            pages_path, workspace
-                        ),
-                        "output_sha256": hashlib.sha256(
-                            pages_content.encode("utf-8")
-                        ).hexdigest(),
-                        "count": len(page_index)
-                        if isinstance(page_index, list)
-                        else 0,
-                    }
-                except (OSError, json.JSONDecodeError) as error:
-                    warnings.append(
-                        f"PDF page index sidecar could not be validated: "
-                        f"{error}"
-                    )
+            _remove_pdf_metadata_sidecars(markdown_path, warnings)
         if warnings:
             record["warnings"] = warnings
     except Exception as error:
         record["markdown"] = {"status": "failed", "error": str(error)}
+        if source.suffix.lower() == ".pdf":
+            _remove_pdf_metadata_sidecars(markdown_path, warnings)
+        if warnings:
+            record["warnings"] = warnings
 
     if record["markdown"]["status"] == "failed":
         record["status"] = "failed"
@@ -4906,6 +4917,11 @@ def recover_completed_output(
     )
     if not markdown_path.is_file():
         return None
+    if any(
+        markdown_path.with_suffix(suffix).exists()
+        for suffix in (".tables.json", ".pages.json")
+    ):
+        return None
 
     try:
         markdown = markdown_path.read_text(encoding="utf-8")
@@ -4957,45 +4973,6 @@ def recover_completed_output(
             "backend": _configured_pdf_table_backend(),
             "fallback": _configured_pdf_table_fallback(),
         }
-        # PATCH: record sidecars if present; do not require them
-        tables_path = markdown_path.with_suffix(".tables.json")
-        if tables_path.is_file():
-            try:
-                tables_content = tables_path.read_text(encoding="utf-8")
-                table_document = json.loads(tables_content)
-                if isinstance(table_document, dict) and isinstance(
-                    table_document.get("tables"), list
-                ):
-                    record["tables"] = {
-                        "status": "converted",
-                        "output": relative_output_path(
-                            tables_path, workspace
-                        ),
-                        "output_sha256": hashlib.sha256(
-                            tables_content.encode("utf-8")
-                        ).hexdigest(),
-                        "count": len(table_document["tables"]),
-                    }
-            except (OSError, json.JSONDecodeError):
-                pass
-        pages_path = markdown_path.with_suffix(".pages.json")
-        if pages_path.is_file():
-            try:
-                pages_content = pages_path.read_text(encoding="utf-8")
-                page_index = json.loads(pages_content)
-                if isinstance(page_index, list):
-                    record["pages"] = {
-                        "status": "converted",
-                        "output": relative_output_path(
-                            pages_path, workspace
-                        ),
-                        "output_sha256": hashlib.sha256(
-                            pages_content.encode("utf-8")
-                        ).hexdigest(),
-                        "count": len(page_index),
-                    }
-            except (OSError, json.JSONDecodeError):
-                pass
 
     return (
         record

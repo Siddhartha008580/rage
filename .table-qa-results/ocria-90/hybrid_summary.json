@@ -1,0 +1,160 @@
+{
+  "overall": {
+    "hits": 73,
+    "n": 90,
+    "rate": 0.8111111111111111,
+    "source_recall": 1.0,
+    "sources_found": 91,
+    "expected_sources": 91,
+    "avg_retrieval_ms": 9527.809726233354
+  },
+  "by_type": {
+    "administration-rule": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 6235.749333000058
+    },
+    "adverse-reaction-list": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 14608.227528000043
+    },
+    "adverse-reaction-table": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 7236.912514000096
+    },
+    "adverse-reactions": {
+      "hits": 2,
+      "n": 2,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 8837.254310500044
+    },
+    "boxed-warning": {
+      "hits": 5,
+      "n": 5,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 5992.979982000043
+    },
+    "conditional-rule": {
+      "hits": 17,
+      "n": 19,
+      "rate": 0.8947368421052632,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 8765.111940894794
+    },
+    "contraindication": {
+      "hits": 7,
+      "n": 8,
+      "rate": 0.875,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 7140.039459500002
+    },
+    "cross-document": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 8432.754012000032
+    },
+    "cross-reference": {
+      "hits": 0,
+      "n": 1,
+      "rate": 0.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 6464.028353000003
+    },
+    "dosage-forms": {
+      "hits": 1,
+      "n": 3,
+      "rate": 0.3333333333333333,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 7951.972849666694
+    },
+    "drug-interaction": {
+      "hits": 5,
+      "n": 5,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 9181.021501999978
+    },
+    "exception": {
+      "hits": 0,
+      "n": 1,
+      "rate": 0.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 5602.20791100005
+    },
+    "indication-and-limitation": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 6002.444452000191
+    },
+    "indication-eligibility": {
+      "hits": 0,
+      "n": 1,
+      "rate": 0.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 6258.040982000011
+    },
+    "indication-lookup": {
+      "hits": 6,
+      "n": 6,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 7640.975864833385
+    },
+    "limitation-of-use": {
+      "hits": 0,
+      "n": 1,
+      "rate": 0.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 6802.376056999947
+    },
+    "safety-warning": {
+      "hits": 1,
+      "n": 4,
+      "rate": 0.25,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 7880.959681250033
+    },
+    "single-fact": {
+      "hits": 5,
+      "n": 9,
+      "rate": 0.5555555555555556,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 23565.272359555565
+    },
+    "sparse-table": {
+      "hits": 1,
+      "n": 1,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 7917.436868999857
+    },
+    "table-lookup": {
+      "hits": 11,
+      "n": 12,
+      "rate": 0.9166666666666666,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 8061.150974750016
+    },
+    "weight-based-table": {
+      "hits": 7,
+      "n": 7,
+      "rate": 1.0,
+      "source_recall": 1.0,
+      "avg_retrieval_ms": 7813.409051428477
+    }
+  }
+}

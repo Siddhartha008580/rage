@@ -130,13 +130,22 @@ Reconvert an existing source:
 python src/ingest.py --source medical/study.pdf --force
 ```
 
-Converted Markdown is written under `output/markdown/`. Conversion manifests and table sidecars are stored alongside the output. The first Docling or MinerU run may download model weights.
+Converted Markdown is written under `output/markdown/`. For PDFs, tables and
+page markers are included in the Markdown; separate table and page-index JSON
+sidecars are not written. Extracted images, when present, remain in an adjacent
+image directory. The first Docling or MinerU run may download model weights.
 
-The default PDF table backend is Unstructured. Common alternatives are:
+The default PDF table backend is OCRia-nano through LiteParse. Install the OCRia model package once:
+
+```bash
+lit models pull ocria-nano
+```
+
+Common alternatives are:
 
 ```bash
 PDF_TABLE_BACKEND=pdfplumber python src/ingest.py --source medical/study.pdf
-PDF_TABLE_FALLBACK=camelot python src/ingest.py --source medical/study.pdf
+PDF_TABLE_BACKEND=pdfplumber PDF_TABLE_FALLBACK=ocria python src/ingest.py --source medical/study.pdf
 PDF_OCR_BACKEND=tesseract PDF_OCR_LANGUAGES=eng python src/ingest.py --source medical/study.pdf
 ```
 
@@ -150,8 +159,8 @@ Useful ingestion variables:
 | `MINERU_ENABLED` | Enable MinerU fallback | Enabled |
 | `MINERU_TIER` | `flash`, `basic`, `standard`, or `advanced` | `standard` |
 | `PDF_OCR_BACKEND` | `tesseract`, `paddle`, `unstructured`, `auto`, or `none` | `tesseract` |
-| `PDF_TABLE_BACKEND` | `pdfplumber`, `unstructured`, or `hybrid` | `unstructured` |
-| `PDF_TABLE_FALLBACK` | `none`, `unstructured`, or `camelot` | `none` |
+| `PDF_TABLE_BACKEND` | `ocria`, `pdfplumber`, `hybrid`, or `table-transformer` | `ocria` |
+| `PDF_TABLE_FALLBACK` | `none`, `ocria`, or `camelot` | `none` |
 | `ENABLE_DIAGRAM_CONVERSION` | Enable Groq-backed diagram conversion | Disabled |
 | `VISION_CACHE_DIR` | Directory for cached image analysis | `~/.cache/vision` |
 
@@ -186,7 +195,7 @@ export VISION_CACHE_DIR="/path/to/vision-cache"
 If `ENABLE_DIAGRAM_CONVERSION=true` but `GROQ_API_KEY` is unset, ingestion continues without changing the image links and records a warning. After image-enriched Markdown is generated, rebuild the RAG index:
 
 ```bash
-python src/rag.py build --output output/markdown --index-dir index
+python src/rag.py build --output output/markdown
 ```
 
 ### 7.2 Generate utility questions, optionally
@@ -199,15 +208,18 @@ python src/rag.py utility-questions
 
 Review `output/utility-questions.jsonl` before indexing high-stakes corpora. Utility-question generation skips chunk IDs already present in the file.
 
-### 7.3 Build vector, lexical, and graph indexes
+### 7.3 Build or refresh the default index
 
-Build the complete index from converted Markdown:
+Build the vector and lexical indexes from converted Markdown. By default this
+uses `index/`, reusing the vector backend recorded in its manifest when one
+exists. A new index defaults to Faiss IVF-Flat.
 
 ```bash
-python src/rag.py build --output output/markdown --index-dir index
+RAG_EMBED_BATCH_SIZE=64 python src/rag.py build --output output/markdown
 ```
 
-To include reviewed utility questions:
+When the active backend is IVF, builds do not create a SpectRAG graph and need
+a full rebuild after corpus changes. To include reviewed utility questions:
 
 ```bash
 python src/rag.py build \
@@ -216,7 +228,26 @@ python src/rag.py build \
   --utility-questions output/utility-questions.jsonl
 ```
 
-The build replaces the `documents` Chroma collection, creates `index/lexical.sqlite3`, and writes `index/spectrag_graph.npz` and `index/index_manifest.json`. Preserve existing index files if they must be retained, and rebuild after changing chunks or metadata.
+The builder refuses to replace an index directory with a different vector
+backend. To create a separate IVF index, pass `--index-dir index-ivf` and
+`--vector-index ivf`.
+
+HNSW indexes use Chroma with cosine distance. Tune its construction and search
+parameters only when building or rebuilding an HNSW index; changing them
+requires rebuilding the collection:
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `CHROMA_HNSW_SPACE` | HNSW distance space: `cosine`, `l2`, or `ip` | `cosine` |
+| `CHROMA_HNSW_M` | HNSW graph connectivity; larger values use more memory | `16` |
+| `CHROMA_HNSW_CONSTRUCTION_EF` | Build-time search breadth; larger values can improve graph quality | `200` |
+| `CHROMA_HNSW_SEARCH_EF` | Query-time search breadth; larger values can improve recall at additional latency | `100` |
+
+For example, increase query recall by rebuilding with a higher search breadth:
+
+```bash
+CHROMA_HNSW_SEARCH_EF=200 python src/rag.py build --output output/markdown --index-dir index --vector-index hnsw
+```
 
 After the initial build, synchronize changed, added, and removed Markdown sources without re-embedding unchanged documents:
 
@@ -292,14 +323,13 @@ The first run may download the cross-encoder reranker model.
 Dense and lexical retrieval can be checked with:
 
 ```bash
-python src/rag.py query "warning requirements" --index-dir index --top-k 10
+python src/rag.py query "warning requirements" --top-k 10
 ```
 
 Add filters:
 
 ```bash
 python src/rag.py query "warning requirements" \
-  --index-dir index \
   --domain standards \
   --table \
   --top-k 10
@@ -378,6 +408,10 @@ The test suite does not require every external model or service, although indivi
 | `RAG_RETRIEVAL_MODE` | `hybrid`, `spectrag`, or `agentic` | `hybrid` |
 | `RAG_REASONING_EFFORT` | `none`, `low`, `medium`, or `high` | `high` |
 | `RAG_EMBED_BATCH_SIZE` | Dense embedding batch size | `32` |
+| `CHROMA_HNSW_SPACE` | Chroma HNSW distance space (`cosine`, `l2`, or `ip`) | `cosine` |
+| `CHROMA_HNSW_M` | Chroma HNSW graph connectivity | `16` |
+| `CHROMA_HNSW_CONSTRUCTION_EF` | Chroma HNSW construction search breadth | `200` |
+| `CHROMA_HNSW_SEARCH_EF` | Chroma HNSW query search breadth | `100` |
 | `RAG_OPENROUTER_TIMEOUT` | OpenRouter timeout in seconds | `90` |
 | `RAG_OPENROUTER_MAX_RETRIES` | OpenRouter retry count | `4` |
 | `RAG_AGENTIC_CONFIDENCE_THRESHOLD` | Agentic answer-confidence threshold | `2.5` |
@@ -387,8 +421,8 @@ The test suite does not require every external model or service, although indivi
 
 1. Activate `.venv`.
 2. Export `OPENROUTER_API_KEY` for answer generation.
-3. Confirm `index/index_manifest.json` exists for a prebuilt index.
-4. Run `python src/rag.py stats --index-dir index`.
+3. Confirm `index/index_manifest.json` exists.
+4. Run `python src/rag.py stats`.
 5. Run a direct retrieval query.
 6. Run `python src/chat_rag.py "..." --show-chunks`.
 7. Start MCP with `python src/mcp_server.py` or HTTP mode.
@@ -397,8 +431,8 @@ For a clean rebuild:
 
 ```bash
 python src/ingest.py
-python src/rag.py build --output output/markdown --index-dir index
-python src/rag.py stats --index-dir index
+python src/rag.py build --output output/markdown
+python src/rag.py stats
 python src/chat_rag.py
 ```
 
@@ -413,7 +447,7 @@ Set `OPENROUTER_API_KEY` in the shell before starting chat, MCP, utility-questio
 Run:
 
 ```bash
-python src/rag.py build --output output/markdown --index-dir index
+python src/rag.py build --output output/markdown
 ```
 
 Indexes built before a manifest existed may need rebuilding once.

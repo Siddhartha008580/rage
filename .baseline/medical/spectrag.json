@@ -1,0 +1,279 @@
+[
+  {
+    "id": "P-01",
+    "type": "single-fact",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "20 mg/day",
+      "morning",
+      "80 mg/day"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      3,
+      4,
+      21,
+      22,
+      29,
+      36
+    ],
+    "expected_pages": [
+      2,
+      3
+    ],
+    "pages_found": [
+      3
+    ],
+    "pages_missing": [
+      2
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 33234.216573000595
+  },
+  {
+    "id": "P-02",
+    "type": "table-lookup",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "10+2.5",
+      "40+10"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      3,
+      5,
+      35,
+      36,
+      37
+    ],
+    "expected_pages": [
+      5
+    ],
+    "pages_found": [
+      5
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 24775.885453999763
+  },
+  {
+    "id": "P-03",
+    "type": "conditional-rule",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "MAOIs",
+      "Pimozide",
+      "Thioridazine",
+      "QT"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      9,
+      15,
+      17
+    ],
+    "expected_pages": [
+      6
+    ],
+    "pages_found": [
+      6
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 22817.367422000643
+  },
+  {
+    "id": "P-04",
+    "type": "sparse-table",
+    "hit": true,
+    "sources_ok": true,
+    "terms_ok": true,
+    "term_counts_ok": true,
+    "pages_ok": true,
+    "sources_retrieved": [
+      "aderall.pdf",
+      "s112.pdf",
+      "sybyax.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Anxiety"
+    ],
+    "terms_missing": [],
+    "expected_term_counts": {
+      "2%": 2
+    },
+    "term_counts_found": {
+      "2%": 5
+    },
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      7,
+      12,
+      13,
+      19
+    ],
+    "expected_pages": [
+      13
+    ],
+    "pages_found": [
+      13
+    ],
+    "pages_missing": [],
+    "n_chunks": 10,
+    "retrieval_ms": 33571.857142000226
+  },
+  {
+    "id": "P-05",
+    "type": "cross-document",
+    "hit": false,
+    "sources_ok": true,
+    "terms_ok": false,
+    "term_counts_ok": true,
+    "pages_ok": false,
+    "sources_retrieved": [
+      "s112.pdf"
+    ],
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "sources_found": [
+      "s112.pdf"
+    ],
+    "sources_missing": [],
+    "expected_any_sources": [],
+    "any_sources_found": [],
+    "source_recall": 1.0,
+    "sources_found_count": 1,
+    "expected_source_count": 1,
+    "terms_found": [
+      "Boxed Warning",
+      "Warnings and Precautions",
+      "Use in Specific Populations"
+    ],
+    "terms_missing": [
+      "Contraindications (4)",
+      "Adverse Reactions (6)",
+      "Drug Interactions"
+    ],
+    "expected_term_counts": {},
+    "term_counts_found": {},
+    "term_counts_missing": {},
+    "pages_retrieved": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      11,
+      16,
+      23
+    ],
+    "expected_pages": [
+      1,
+      2,
+      6,
+      8,
+      10,
+      16
+    ],
+    "pages_found": [
+      1,
+      6,
+      16
+    ],
+    "pages_missing": [
+      2,
+      8,
+      10
+    ],
+    "n_chunks": 10,
+    "retrieval_ms": 28757.816460999493
+  }
+]

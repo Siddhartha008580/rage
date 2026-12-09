@@ -1,39 +1,56 @@
 # PDF table extraction
 
-PDF conversion uses Unstructured by default for table detection. Tables are emitted as compact
-Markdown pipe tables, including complex tables normalized into row-oriented
-records for retrieval. The original extracted rows, an HTML alternative, and
-the best-effort normalized rows are written to a sibling
-`.tables.json` sidecar. The sidecar includes the page and bounding box,
-caption when detected, extractor, structural score, complexity signals,
-normalized rows, footnote references, and any coordinate-based row repairs.
+PDF conversion uses OCRia-nano through LiteParse by default for table detection.
+OCRia tables are inserted as inline HTML tables, regardless of complexity.
+When LiteParse's rendered page Markdown contains a matching HTML table, its
+safe table markup and `rowspan`/`colspan` attributes are retained. If no
+matching HTML is available, the table is rendered as HTML from OCRia's cells
+without inferring merged-cell spans. PDF page headings are also included
+inline, so RAG can recover page references without a separate page-index file.
+Table metadata is held during conversion for normalization and quality checks,
+but no `.tables.json` or `.pages.json` sidecars are written.
+When Docling or MinerU provides the page text, extracted OCRia tables replace
+matching layout Markdown tables by their cell content. Unmatched tables remain
+in the layout output and are reported as conversion warnings rather than
+silently being presented as OCRia output.
 When a row spans multiple detected columns, cell text is reassigned only when
 the PDF word positions and a complete header grid establish the column
 boundaries; when nearby column headings are available, their word positions
 also guide recovery of merged rows. Only merged rows are rebuilt, and the
-original row remains in the sidecar. Captions detected next to a table are
-stored with its sidecar record. Multiline text remains inside its original
-cell instead of being guessed into additional rows. Blank row labels are
-carried forward in the normalized representation, while the original
-extracted rows remain unchanged in the sidecar. Sparse detections without
-multiple rows containing meaningful values across columns are excluded to
-avoid emitting vector diagrams as tables. Unfenced HTTP exchanges and
-multi-rule ABNF blocks are fenced when their syntax is unambiguous; other text
-is left unchanged.
+original row remains available to the in-memory normalization pipeline.
+Captions detected next to a table are retained with the inline table.
+Multiline text remains inside its original cell instead of being guessed into
+additional rows. Blank row labels are carried forward in the normalized
+representation. Sparse detections without multiple rows containing meaningful
+values across columns are excluded to avoid emitting vector diagrams as
+tables. Unfenced HTTP exchanges and multi-rule ABNF blocks are fenced when
+their syntax is unambiguous; other text is left unchanged.
 
-Unstructured is the default table extractor. pdfplumber remains available as
-an explicit alternative (`PDF_TABLE_BACKEND=pdfplumber`); Camelot can be used
-as an optional fallback:
+OCRia-nano is the default table extractor. pdfplumber remains available as
+an explicit alternative (`PDF_TABLE_BACKEND=pdfplumber`), and OCRia or
+Camelot can be used as an optional fallback:
 
 ```bash
 PDF_TABLE_BACKEND=pdfplumber python src/ingest.py --source medical/d1.pdf
-PDF_TABLE_FALLBACK=camelot python src/ingest.py --source medical/d1.pdf
+PDF_TABLE_BACKEND=pdfplumber PDF_TABLE_FALLBACK=ocria python src/ingest.py --source medical/d1.pdf
+PDF_TABLE_BACKEND=pdfplumber PDF_TABLE_FALLBACK=camelot python src/ingest.py --source medical/d1.pdf
 ```
 
 Camelot is a local, free parser for text-based PDFs; it does not perform OCR
-and will not recover tables from scanned pages by itself. Fallback tables are
-merged with the selected primary backend and errors are recorded as conversion
-warnings.
+and will not recover tables from scanned pages by itself. OCRia is provided
+locally by LiteParse. Install its model package once before ingestion:
+
+```bash
+lit models pull ocria-nano
+```
+
+The package is about 60–75 MB. Fallback tables are merged with the selected
+primary backend and errors are recorded as conversion warnings.
+
+The LiteParse package is Apache-2.0 licensed, but OCRia-nano model weights and
+configuration files use a separate restricted license. Review the
+[OCRia-nano model license](https://huggingface.co/llamaindex/OCRia-nano-1/blob/main/LICENSE)
+for commercial-use and competing-service restrictions before deployment.
 
 Camelot is included in `requirements.txt`. Install it in the Python environment
 used by ingestion before enabling that fallback:
@@ -42,7 +59,8 @@ used by ingestion before enabling that fallback:
 python -m pip install "camelot-py>=2.0,<3"
 ```
 
-Unstructured is installed with the PDF extras:
+Unstructured remains available for the optional `PDF_OCR_BACKEND=unstructured`
+image-OCR mode; it is no longer used for table extraction:
 
 ```bash
 python -m pip install "unstructured[pdf]>=0.18.32"

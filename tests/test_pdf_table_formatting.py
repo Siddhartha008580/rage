@@ -1,19 +1,22 @@
 import unittest
 import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from src.backends.ocria import extract_tables_by_page
 from src.ingest import (
     _configured_pdf_table_backend,
     _configured_pdf_table_fallback,
     _insert_pdf_tables,
+    _replace_layout_markdown_tables,
     _fence_unmarked_pdf_examples,
     _camelot_tables_by_page,
     _pdf_pages_for_layout_extraction,
     _mark_pdf_table_continuations,
     _merge_pdf_table_continuations,
-    _merge_unstructured_fallback,
+    _merge_ocria_fallback,
     _normalize_markdown_tables,
     _normalize_pdf_header,
     _normalize_pdf_fenced_blocks,
@@ -22,23 +25,102 @@ from src.ingest import (
     _remove_repeated_pdf_furniture,
     _pdf_tables_by_page,
     _pdfplumber_tables_by_page,
+    _ocria_tables_by_page,
     _pdf_table_artifacts,
     _repair_pdf_table_rows,
+    _remove_pdf_metadata_sidecars,
     _render_normalized_table,
     _table_complexity,
+    _table_complexity_with_html,
     _table_rows_are_plausible,
     _normalized_table_data,
     _table_to_html,
     _table_to_markdown,
+    _render_extracted_pdf_table,
     _table_fallback_candidate_pages,
-    _unstructured_table_bbox,
 )
 
 
 class PDFTableFormattingTests(unittest.TestCase):
-    def test_unstructured_is_the_default_pdf_table_backend(self) -> None:
+    def test_pdf_metadata_sidecars_are_removed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            markdown_path = Path(directory) / "document.md"
+            tables_path = markdown_path.with_suffix(".tables.json")
+            pages_path = markdown_path.with_suffix(".pages.json")
+            tables_path.write_text("{}", encoding="utf-8")
+            pages_path.write_text("[]", encoding="utf-8")
+            warnings: list[str] = []
+
+            _remove_pdf_metadata_sidecars(markdown_path, warnings)
+
+            self.assertFalse(tables_path.exists())
+            self.assertFalse(pages_path.exists())
+            self.assertEqual(warnings, [])
+
+    def test_ocria_adapter_extracts_selected_structured_table_blocks(self) -> None:
+        table_block = SimpleNamespace(
+            kind="table",
+            header=[SimpleNamespace(text="Name"), SimpleNamespace(text="Value")],
+            rows=[[SimpleNamespace(text="A"), SimpleNamespace(text="1")]],
+            bbox=SimpleNamespace(x=10, y=20, width=30, height=40),
+        )
+        parsed_page = SimpleNamespace(
+            page_num=2,
+            height=792,
+            markdown=(
+                '<table><tr><td onclick="alert(1)">Name</td>'
+                "<td>Value</td></tr><tr><td>A</td><td>1</td></tr></table>"
+                '<table><thead><tr><th rowspan="2">Name</th>'
+                '<th colspan="2">Value</th></tr></thead><tbody>'
+                "<tr><td>A</td><td>1</td></tr></tbody></table>"
+            ),
+            blocks=[table_block],
+        )
+        parse_result = SimpleNamespace(pages=[parsed_page], page_errors=[])
+        parser = MagicMock()
+        parser.parse.return_value = parse_result
+        liteparse = SimpleNamespace(
+            LiteParse=MagicMock(return_value=parser),
+        )
+        document = MagicMock()
+        document.__enter__.return_value = [None, None]
+        document.__exit__.return_value = False
+        warnings: list[str] = []
+
+        with (
+            patch.dict(
+                sys.modules,
+                {"pymupdf": SimpleNamespace(open=MagicMock(return_value=document))},
+            ),
+            patch(
+                "src.backends.ocria.importlib.import_module",
+                return_value=liteparse,
+            ),
+        ):
+            tables = extract_tables_by_page(
+                Path("sample.pdf"), {1}, warnings
+            )
+
+        self.assertEqual(tables[1][0]["rows"], [["Name", "Value"], ["A", "1"]])
+        self.assertEqual(tables[1][0]["bbox"], (10, 20, 40, 60))
+        self.assertEqual(tables[1][0]["page_height"], 792)
+        self.assertEqual(tables[1][0]["extractor"], "ocria")
+        self.assertIn('rowspan="2"', tables[1][0]["html"])
+        self.assertIn('colspan="2"', tables[1][0]["html"])
+        self.assertNotIn("onclick", tables[1][0]["html"])
+        liteparse.LiteParse.assert_called_once_with(
+            ocr_backend="ocria-nano",
+            output_format="markdown",
+            extract_blocks=True,
+            max_pages=2,
+            target_pages="2",
+            num_workers=1,
+            quiet=True,
+        )
+
+    def test_ocria_is_the_default_pdf_table_backend(self) -> None:
         with patch.dict("os.environ", {}, clear=True):
-            self.assertEqual(_configured_pdf_table_backend(), "unstructured")
+            self.assertEqual(_configured_pdf_table_backend(), "ocria")
 
     def test_pdfplumber_is_a_selectable_pdf_table_backend(self) -> None:
         with patch.dict("os.environ", {"PDF_TABLE_BACKEND": "pdfplumber"}):
@@ -55,58 +137,42 @@ class PDFTableFormattingTests(unittest.TestCase):
         self.assertIs(result, expected_tables)
         extract.assert_called_once_with(None, [])
 
-    def test_unstructured_backend_uses_unstructured_extractor(self) -> None:
+    def test_ocria_backend_uses_ocria_extractor(self) -> None:
         expected_tables = {0: [{"rows": [["A", "B"]]}]}
-
-        class Document(list):
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *_args):
-                return False
-
-        document = Document([None])
         with (
             patch.dict("os.environ", {}, clear=True),
-            patch.dict(
-                sys.modules,
-                {"pymupdf": SimpleNamespace(open=lambda _source: document)},
-            ),
             patch(
-                "src.ingest._unstructured_tables_by_page",
+                "src.ingest._ocria_tables_by_page",
                 return_value=expected_tables,
             ) as extract,
         ):
             result = _pdf_tables_by_page(
-                Path("sample.pdf"), "unstructured", []
+                Path("sample.pdf"), "ocria", []
             )
 
         self.assertIs(result, expected_tables)
-        extract.assert_called_once_with(
-            Path("sample.pdf"), [], {0}, strict=True
-        )
+        extract.assert_called_once_with(Path("sample.pdf"), [], None)
 
-    def test_unstructured_primary_errors_are_surfaced(self) -> None:
-        class Document(list):
-            def __enter__(self):
-                return self
+    def test_ocria_table_without_native_html_gets_safe_html_fallback(self) -> None:
+        rows = [["Name", "Amount"], ["Alpha", "123"]]
+        with patch(
+            "src.ingest.extract_ocria_tables",
+            return_value={0: [{"rows": rows}]},
+        ):
+            tables = _ocria_tables_by_page(Path("sample.pdf"), [])
 
-            def __exit__(self, *_args):
-                return False
+        self.assertEqual(tables[0][0]["html"], _table_to_html(rows))
 
+    def test_ocria_primary_errors_are_surfaced(self) -> None:
         with (
             patch.dict("os.environ", {}, clear=True),
-            patch.dict(
-                sys.modules,
-                {"pymupdf": SimpleNamespace(open=lambda _source: Document([None]))},
-            ),
             patch(
-                "src.ingest._unstructured_tables_by_page",
-                side_effect=RuntimeError("Unstructured unavailable"),
+                "src.ingest._ocria_tables_by_page",
+                side_effect=RuntimeError("OCRia unavailable"),
             ),
-            self.assertRaisesRegex(RuntimeError, "Unstructured unavailable"),
+            self.assertRaisesRegex(RuntimeError, "OCRia unavailable"),
         ):
-            _pdf_tables_by_page(Path("sample.pdf"), "unstructured", [])
+            _pdf_tables_by_page(Path("sample.pdf"), "ocria", [])
 
     def test_sparse_diagram_rows_are_not_classified_as_tables(self) -> None:
         diagram_rows = [
@@ -210,11 +276,11 @@ class PDFTableFormattingTests(unittest.TestCase):
         [artifact] = _pdf_table_artifacts({0: [extracted]}, [""])
         self.assertEqual(artifact["caption"], "Table 1: Revenue")
 
-    def test_unstructured_table_fallback_is_opt_in(self) -> None:
+    def test_ocria_table_fallback_defaults_to_ocria(self) -> None:
         with patch.dict("os.environ", {}, clear=True):
-            self.assertEqual(_configured_pdf_table_fallback(), "none")
-        with patch.dict("os.environ", {"PDF_TABLE_FALLBACK": "unstructured"}):
-            self.assertEqual(_configured_pdf_table_fallback(), "unstructured")
+            self.assertEqual(_configured_pdf_table_fallback(), "ocria")
+        with patch.dict("os.environ", {"PDF_TABLE_FALLBACK": "ocria"}):
+            self.assertEqual(_configured_pdf_table_fallback(), "ocria")
         with patch.dict("os.environ", {"PDF_TABLE_FALLBACK": "camelot"}):
             self.assertEqual(_configured_pdf_table_fallback(), "camelot")
 
@@ -277,68 +343,54 @@ class PDFTableFormattingTests(unittest.TestCase):
 
         self.assertEqual(pages, {})
 
-    def test_unstructured_fills_missing_pdfplumber_tables(self) -> None:
+    def test_ocria_fills_missing_pdfplumber_tables(self) -> None:
         fallback_table = {
             "bbox": (0, 0, 100, 100),
             "page_height": 100,
             "rows": [["Name", "Value"], ["A", "1"]],
             "html": "<table></table>",
             "table_index": 1,
-            "extractor": "unstructured",
+            "extractor": "ocria",
         }
         warnings: list[str] = []
         with (
-            patch.dict("os.environ", {"PDF_TABLE_FALLBACK": "unstructured"}),
+            patch.dict("os.environ", {"PDF_TABLE_FALLBACK": "ocria"}),
             patch("src.ingest._pdfplumber_tables_by_page", return_value={}),
             patch("src.ingest._table_fallback_candidate_pages", return_value={0}),
             patch(
-                "src.ingest._unstructured_tables_by_page",
+                "src.ingest._ocria_tables_by_page",
                 return_value={0: [fallback_table]},
             ),
         ):
             tables = _pdf_tables_by_page("sample.pdf", "pdfplumber", warnings)
 
-        self.assertEqual(tables[0][0]["extractor"], "unstructured")
+        self.assertEqual(tables[0][0]["extractor"], "ocria")
         self.assertTrue(any("additional table" in warning for warning in warnings))
 
-    def test_better_unstructured_structure_keeps_pdfplumber_alternative(self) -> None:
+    def test_better_ocria_structure_keeps_pdfplumber_alternative(self) -> None:
         pdfplumber_table = {
             "bbox": (0, 0, 100, 100),
             "rows": [["A", "B"], ["only one cell"]],
             "table_index": 1,
         }
-        unstructured_table = {
+        ocria_table = {
             "bbox": (0, 0, 100, 100),
             "rows": [["A", "B"], ["one", "two"]],
             "html": "<table></table>",
             "table_index": 1,
-            "extractor": "unstructured",
+            "extractor": "ocria",
         }
         warnings: list[str] = []
 
-        [selected] = _merge_unstructured_fallback(
+        [selected] = _merge_ocria_fallback(
             {0: [pdfplumber_table]},
-            {0: [unstructured_table]},
+            {0: [ocria_table]},
             warnings,
         )[0]
 
-        self.assertEqual(selected["extractor"], "unstructured")
+        self.assertEqual(selected["extractor"], "ocria")
         self.assertEqual(selected["alternative"]["rows"], pdfplumber_table["rows"])
         self.assertTrue(any("replaced a structurally weaker" in item for item in warnings))
-
-    def test_unstructured_coordinates_map_back_to_pdf_page(self) -> None:
-        coordinates = SimpleNamespace(
-            points=[(100, 200), (300, 200), (300, 400), (100, 400)],
-            system=SimpleNamespace(
-                width=600,
-                height=800,
-                orientation=SimpleNamespace(value=(1, -1)),
-            ),
-        )
-
-        bbox = _unstructured_table_bbox(coordinates, 300, 400)
-
-        self.assertEqual(bbox, (50, 100, 150, 200))
 
     def test_multiline_cells_stay_in_their_source_rows(self) -> None:
         source_rows = [
@@ -431,6 +483,124 @@ class PDFTableFormattingTests(unittest.TestCase):
         self.assertTrue(complexity["is_complex"])
         self.assertIn("multiline-cells", complexity["signals"])
         self.assertIn("footnote-markers", complexity["signals"])
+
+    def test_ocria_html_spans_select_complex_html_rendering(self) -> None:
+        html = (
+            '<table><tr><th rowspan="2">Group</th>'
+            '<th colspan="2">Values</th></tr></table>'
+        )
+        complexity = _table_complexity_with_html(
+            [["Group", "Values"], ["A", "1"]],
+            html,
+            "ocria",
+        )
+        table = {
+            "rows": [["Group", "Values"], ["A", "1"]],
+            "html": html,
+            "extractor": "ocria",
+        }
+
+        rendered = _render_extracted_pdf_table(
+            table, complexity, 1, []
+        )
+
+        self.assertTrue(complexity["is_complex"])
+        self.assertIn('rowspan="2"', rendered)
+        self.assertIn('colspan="2"', rendered)
+
+    def test_complex_ocria_table_without_native_markup_uses_inline_html(self) -> None:
+        table = {
+            "rows": [
+                ["Measure", "Group A", "Group B"],
+                ["Outcome\nBaseline\na", "2\n3", "4\n5"],
+            ],
+            "html": _table_to_html(
+                [
+                    ["Measure", "Group A", "Group B"],
+                    ["Outcome\nBaseline\na", "2\n3", "4\n5"],
+                ]
+            ),
+            "extractor": "ocria",
+        }
+        complexity = _table_complexity_with_html(
+            table["rows"], table["html"], "ocria"
+        )
+
+        rendered = _render_extracted_pdf_table(table, complexity, 1, [])
+
+        self.assertTrue(rendered.startswith("<table>"))
+        self.assertIn("<th>Measure</th>", rendered)
+        self.assertNotIn("| Measure |", rendered)
+
+    def test_complex_ocria_table_replaces_matching_layout_markdown(self) -> None:
+        rows = [
+            ["Parameters", "Group A", "Group B", "Group C"],
+            ["Outcome 1", "1", "2", "3"],
+            ["Outcome 2", "4", "5", "6"],
+            ["Outcome 3", "7", "8", "9"],
+            ["Outcome 4", "10", "11", "12"],
+        ]
+        table = {
+            "rows": rows,
+            "html": _table_to_html(rows),
+            "extractor": "ocria",
+        }
+        markdown = "\n".join(
+            [
+                "## Results",
+                "| Parameters | Group A | Group B | Group C |",
+                "| --- | --- | --- | --- |",
+                "| Outcome 1 | 1 | 2 | 3 |",
+                "| Outcome 2 | 4 | 5 | 6 |",
+                "| Outcome 3 | 7 | 8 | 9 |",
+                "| Outcome 4 | 10 | 11 | 12 |",
+            ]
+        )
+        warnings: list[str] = []
+
+        replaced = _replace_layout_markdown_tables(
+            markdown, [table], 1, warnings
+        )
+
+        self.assertIn("<table>", replaced)
+        self.assertNotIn("| Parameters |", replaced)
+        self.assertEqual(warnings, [])
+
+    def test_simple_ocria_table_replaces_matching_layout_as_html(self) -> None:
+        rows = [["Name", "Amount"], ["Alpha", "123"]]
+        table = {
+            "rows": rows,
+            "html": _table_to_html(rows),
+            "extractor": "ocria",
+        }
+        markdown = (
+            "| Name | Amount |\n"
+            "| --- | --- |\n"
+            "| Alpha | 123 |"
+        )
+
+        replaced = _replace_layout_markdown_tables(
+            markdown, [table], 1, []
+        )
+
+        self.assertIn("<table>", replaced)
+        self.assertNotIn("| Name | Amount |", replaced)
+
+    def test_simple_ocria_table_renders_as_html(self) -> None:
+        rows = [["Name", "Amount"], ["Alpha", "123"]]
+        table = {
+            "rows": rows,
+            "html": _table_to_html(rows),
+            "extractor": "ocria",
+        }
+        complexity = _table_complexity_with_html(
+            rows, table["html"], "ocria"
+        )
+
+        rendered = _render_extracted_pdf_table(table, complexity, 1, [])
+
+        self.assertFalse(complexity["is_complex"])
+        self.assertTrue(rendered.startswith("<table>"))
 
     def test_table_sidecar_keeps_raw_rows_and_links_footnotes(self) -> None:
         table = {

@@ -1,0 +1,618 @@
+[
+  {
+    "id": "P-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "PROZAC",
+    "query": "What is the recommended initial adult dose of PROZAC for Major Depressive Disorder, and what is the maximum daily dose?",
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "expected_terms": [
+      "20 mg/day",
+      "morning",
+      "80 mg/day"
+    ],
+    "expected_pages": [
+      2,
+      3
+    ],
+    "notes": "Gold terms and pages verified against the source text."
+  },
+  {
+    "id": "P-02",
+    "type": "table-lookup",
+    "difficulty": "easy",
+    "drug": "PROZAC",
+    "query": "In Table 1, what PROZAC and olanzapine doses correspond to Symbyax 12 mg olanzapine/50 mg fluoxetine?",
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "expected_terms": [
+      "10+2.5",
+      "40+10"
+    ],
+    "expected_pages": [
+      5
+    ],
+    "notes": "Gold terms and page verified; this row converted correctly in both tested pipelines."
+  },
+  {
+    "id": "P-03",
+    "type": "conditional-rule",
+    "difficulty": "medium",
+    "drug": "PROZAC",
+    "query": "What three conditions make PROZAC and Symbyax use contraindicated, and why?",
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "expected_terms": [
+      "MAOIs",
+      "Pimozide",
+      "Thioridazine",
+      "QT"
+    ],
+    "expected_pages": [
+      6
+    ],
+    "notes": "Gold terms and page verified against the source."
+  },
+  {
+    "id": "P-04",
+    "type": "sparse-table",
+    "difficulty": "hard",
+    "drug": "PROZAC",
+    "query": "In Table 5, which adverse reaction was associated with discontinuation in both the OCD and Panic Disorder trials, and at what rate in each?",
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "expected_terms": [
+      "Anxiety"
+    ],
+    "expected_term_counts": {
+      "2%": 2
+    },
+    "expected_pages": [
+      13
+    ],
+    "notes": "Gold terms and page verified. Regression case for a table previously transposed in the baseline and lost in granite-docling-258M."
+  },
+  {
+    "id": "P-05",
+    "type": "cross-document",
+    "difficulty": "hard",
+    "drug": "PROZAC + SYMBYAX",
+    "query": "PROZAC's label says to refer to Symbyax's package insert for several sections. List which numbered sections of PROZAC's label explicitly redirect to Symbyax.",
+    "expected_sources": [
+      "s112.pdf"
+    ],
+    "expected_terms": [
+      "Boxed Warning",
+      "Contraindications (4)",
+      "Warnings and Precautions",
+      "Adverse Reactions (6)",
+      "Drug Interactions",
+      "Use in Specific Populations"
+    ],
+    "expected_pages": [
+      1,
+      2,
+      6,
+      8,
+      10,
+      16
+    ],
+    "notes": "Gold terms and pages verified against the source."
+  },
+  {
+    "id": "S-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "SYMBYAX",
+    "query": "What two active ingredients does Symbyax combine, and in what dose range per day is it marketed?",
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "expected_terms": [
+      "olanzapine",
+      "fluoxetine",
+      "3 mg/25 mg",
+      "12 mg/50 mg"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against Symbyax's source PDF; verify the dose range directly against that label."
+  },
+  {
+    "id": "S-02",
+    "type": "cross-document",
+    "difficulty": "hard",
+    "drug": "SYMBYAX + PROZAC",
+    "query": "Does Symbyax's own boxed warning match the wording of PROZAC's boxed warning on suicidal thoughts and behaviors, or does it differ?",
+    "expected_sources": [
+      "sybyax.pdf",
+      "s112.pdf"
+    ],
+    "expected_terms": [
+      "suicidal",
+      "children",
+      "adolescents",
+      "young adults"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against both source PDFs; requires checking the exact wording in each."
+  },
+  {
+    "id": "S-03",
+    "type": "table-lookup",
+    "difficulty": "medium",
+    "drug": "SYMBYAX",
+    "query": "What is the recommended starting dose of Symbyax for treatment-resistant depression versus depressive episodes in Bipolar I Disorder?",
+    "expected_sources": [
+      "sybyax.pdf"
+    ],
+    "expected_terms": [
+      "starting dose",
+      "6 mg/25 mg"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "W-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "WARFARIN",
+    "query": "What is warfarin's boxed warning primarily about?",
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "expected_terms": [
+      "bleeding",
+      "hemorrhage"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "W-02",
+    "type": "conditional-rule",
+    "difficulty": "hard",
+    "drug": "WARFARIN",
+    "query": "How is warfarin dosing adjusted based on CYP2C9 and VKORC1 genotype? Does the label provide a dosing table by genotype combination?",
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "expected_terms": [
+      "CYP2C9",
+      "VKORC1",
+      "genotype",
+      "Table"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF, including the table details."
+  },
+  {
+    "id": "W-03",
+    "type": "table-lookup",
+    "difficulty": "medium",
+    "drug": "WARFARIN",
+    "query": "What INR range is targeted for most indications, and how does the target differ for mechanical heart valves?",
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "expected_terms": [
+      "INR",
+      "2.0",
+      "3.0"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "W-04",
+    "type": "drug-interaction-table",
+    "difficulty": "hard",
+    "drug": "WARFARIN",
+    "query": "List the major drug classes that potentiate warfarin's anticoagulant effect according to its drug interactions table.",
+    "expected_sources": [
+      "warfarin.pdf"
+    ],
+    "expected_terms": [
+      "NSAIDs",
+      "antibiotics",
+      "amiodarone"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF; check the interaction table and its completeness."
+  },
+  {
+    "id": "A-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "ADDERALL",
+    "query": "What DEA controlled substance schedule is Adderall XR, and what does the label say about abuse potential?",
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "expected_terms": [
+      "Schedule II",
+      "abuse",
+      "dependence"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "A-02",
+    "type": "table-lookup",
+    "difficulty": "medium",
+    "drug": "ADDERALL",
+    "query": "What is the recommended starting dose of Adderall XR for children ages 6-12 versus adolescents ages 13-17?",
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "expected_terms": [
+      "6 to 12",
+      "13 to 17",
+      "mg"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "A-03",
+    "type": "conditional-rule",
+    "difficulty": "medium",
+    "drug": "ADDERALL",
+    "query": "What cardiovascular conditions does the label say should be screened for before prescribing Adderall XR?",
+    "expected_sources": [
+      "aderall.pdf"
+    ],
+    "expected_terms": [
+      "sudden death",
+      "cardiac",
+      "structural abnormalities"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "L-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "LIPITOR",
+    "query": "What is the starting dose of Lipitor for most patients, and what is the maximum dose?",
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "expected_terms": [
+      "10 mg",
+      "80 mg"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "L-02",
+    "type": "table-lookup",
+    "difficulty": "medium",
+    "drug": "LIPITOR",
+    "query": "In the LDL-C reduction table, what percentage reduction is associated with the 80 mg dose versus the 10 mg dose?",
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "expected_terms": [
+      "LDL-C",
+      "percent reduction",
+      "80 mg",
+      "10 mg"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "L-03",
+    "type": "cross-reference",
+    "difficulty": "easy",
+    "drug": "LIPITOR",
+    "query": "What drug interaction warning does Lipitor's label give regarding grapefruit juice?",
+    "expected_sources": [
+      "lipitor.pdf"
+    ],
+    "expected_terms": [
+      "grapefruit juice",
+      "CYP3A4"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "H-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "HUMIRA",
+    "query": "What is the standard adult maintenance dose of Humira for rheumatoid arthritis?",
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "expected_terms": [
+      "40 mg",
+      "every other week"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "H-02",
+    "type": "weight-based-table",
+    "difficulty": "hard",
+    "drug": "HUMIRA",
+    "query": "What is the pediatric dosing table for Humira in juvenile idiopathic arthritis, broken down by patient weight?",
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "expected_terms": [
+      "kg",
+      "15 to <30",
+      "≥30"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "H-03",
+    "type": "boxed-warning",
+    "difficulty": "medium",
+    "drug": "HUMIRA",
+    "query": "What two major risks does Humira's boxed warning cover?",
+    "expected_sources": [
+      "humaria.pdf"
+    ],
+    "expected_terms": [
+      "serious infections",
+      "malignancy",
+      "lymphoma"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "D-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "DUPIXENT",
+    "query": "What is the loading dose versus maintenance dose of Dupixent for adult atopic dermatitis?",
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "expected_terms": [
+      "loading dose",
+      "600 mg",
+      "maintenance",
+      "300 mg"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "D-02",
+    "type": "table-lookup",
+    "difficulty": "medium",
+    "drug": "DUPIXENT",
+    "query": "Does Dupixent's dosing table differ between atopic dermatitis, asthma, and chronic rhinosinusitis indications?",
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "expected_terms": [
+      "atopic dermatitis",
+      "asthma",
+      "chronic rhinosinusitis"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "D-03",
+    "type": "adverse-reaction-table",
+    "difficulty": "medium",
+    "drug": "DUPIXENT",
+    "query": "What is the most common adverse reaction reported for Dupixent across its approved indications?",
+    "expected_sources": [
+      "dupixent.pdf"
+    ],
+    "expected_terms": [
+      "injection site reactions",
+      "conjunctivitis"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "LOV-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "LOVENOX",
+    "query": "What is the typical prophylactic dose of Lovenox (enoxaparin) for VTE prevention after hip replacement surgery?",
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "expected_terms": [
+      "30 mg",
+      "40 mg",
+      "subcutaneous"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "LOV-02",
+    "type": "conditional-rule",
+    "difficulty": "hard",
+    "drug": "LOVENOX",
+    "query": "How is Lovenox dosing adjusted for patients with renal impairment, and does the label give a specific creatinine clearance threshold?",
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "expected_terms": [
+      "creatinine clearance",
+      "renal impairment",
+      "mL/min"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "LOV-03",
+    "type": "boxed-warning",
+    "difficulty": "medium",
+    "drug": "LOVENOX",
+    "query": "What does Lovenox's boxed warning say about epidural or spinal anesthesia?",
+    "expected_sources": [
+      "lovenox.pdf"
+    ],
+    "expected_terms": [
+      "epidural",
+      "spinal hematoma",
+      "anticoagulants"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "E-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "ENTRESTO",
+    "query": "What is the starting dose of Entresto for a patient not previously on an ACE inhibitor or ARB?",
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "expected_terms": [
+      "49/51 mg",
+      "twice daily"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "E-02",
+    "type": "conditional-rule",
+    "difficulty": "hard",
+    "drug": "ENTRESTO",
+    "query": "How long must a patient wash out from an ACE inhibitor before starting Entresto, and why?",
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "expected_terms": [
+      "36 hours",
+      "angioedema"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "E-03",
+    "type": "contraindication",
+    "difficulty": "medium",
+    "drug": "ENTRESTO",
+    "query": "Why is concomitant use of Entresto and an ACE inhibitor contraindicated?",
+    "expected_sources": [
+      "entresto.pdf"
+    ],
+    "expected_terms": [
+      "angioedema",
+      "ACE inhibitor"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "I-01",
+    "type": "single-fact",
+    "difficulty": "easy",
+    "drug": "IMBRUVICA",
+    "query": "What is the standard adult dose of Imbruvica for chronic lymphocytic leukemia?",
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "expected_terms": [
+      "420 mg",
+      "once daily"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "I-02",
+    "type": "table-lookup",
+    "difficulty": "hard",
+    "drug": "IMBRUVICA",
+    "query": "What dose reduction schedule does the label specify for patients who develop Grade 3 or higher toxicities, and does this differ by indication?",
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "expected_terms": [
+      "dose reduction",
+      "Grade 3",
+      "420 mg",
+      "280 mg"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "I-03",
+    "type": "drug-interaction-table",
+    "difficulty": "hard",
+    "drug": "IMBRUVICA",
+    "query": "How should Imbruvica dosing be adjusted when co-administered with a strong CYP3A inhibitor?",
+    "expected_sources": [
+      "imbruvica.pdf"
+    ],
+    "expected_terms": [
+      "CYP3A",
+      "strong inhibitor",
+      "dose reduction"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against the source PDF."
+  },
+  {
+    "id": "X-01",
+    "type": "cross-drug-comparison",
+    "difficulty": "hard",
+    "drug": "WARFARIN + LOVENOX + ENTRESTO",
+    "query": "Which of these three drugs' labels carry a boxed warning explicitly about bleeding or hematoma risk, and which do not?",
+    "expected_sources": [
+      "warfarin.pdf",
+      "lovenox.pdf",
+      "entresto.pdf"
+    ],
+    "expected_terms": [
+      "Warfarin",
+      "bleeding",
+      "Lovenox",
+      "spinal hematoma"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against all three source PDFs."
+  },
+  {
+    "id": "X-02",
+    "type": "cross-drug-comparison",
+    "difficulty": "hard",
+    "drug": "HUMIRA + DUPIXENT",
+    "query": "Both Humira and Dupixent are biologics used in some overlapping skin conditions. Do they share the same boxed warning, or does only one of them carry one?",
+    "expected_sources": [
+      "humaria.pdf",
+      "dupixent.pdf"
+    ],
+    "expected_terms": [
+      "Humira",
+      "serious infections",
+      "Dupixent"
+    ],
+    "expected_pages": [],
+    "notes": "Gold not yet verified against both source PDFs."
+  }
+]

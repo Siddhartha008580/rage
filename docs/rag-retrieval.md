@@ -1,25 +1,53 @@
 # RAG retrieval
 
-The chat path combines dense retrieval from Chroma with lexical BM25 retrieval
-from a SQLite FTS5 index. It fuses the two ranked lists with Reciprocal Rank
-Fusion (`k=60`), reranks the fused candidates with a Sentence Transformers
-cross-encoder, and selects a diverse final context with lexical Jaccard MMR.
+The chat path combines dense retrieval from the configured vector backend with
+lexical BM25 retrieval from a SQLite FTS5 index. It fuses the two ranked lists
+with Reciprocal Rank Fusion (`k=60`), reranks the fused candidates with a
+Sentence Transformers cross-encoder, and selects a diverse final context with
+lexical Jaccard MMR.
 The best reranked result is placed last in the prompt context.
 
 ## Build and query
 
-Build both the vector collection and lexical index from the active converted
-Markdown outputs. The build also writes `index/spectrag_graph.npz` with the
-weighted chunk graph and spectral coordinates:
+Build the vector and lexical indexes from the active converted Markdown
+outputs. The default directory is `index/`; if it already has a manifest, the
+build reuses that vector backend. A new index defaults to Faiss IVF-Flat:
 
 ```bash
-python src/rag.py build --output output/markdown --index-dir index
+RAG_EMBED_BATCH_SIZE=64 python src/rag.py build --output output/markdown
 ```
 
-The build replaces the `documents` Chroma collection, the adjacent
-`index/lexical.sqlite3`, and `index/spectrag_graph.npz`; back up these index
-artifacts first if they must be preserved.
+When the active backend is IVF, builds do not create a SpectRAG graph and
+require full rebuilds after corpus changes. To create a separate HNSW index,
+use `--index-dir index-hnsw --vector-index hnsw`. The builder refuses to
+replace an index with a different backend in the same directory.
 The first chat query may download the default cross-encoder model.
+
+Chroma HNSW indexes use cosine distance. Configure
+`CHROMA_HNSW_M`, `CHROMA_HNSW_CONSTRUCTION_EF`, and `CHROMA_HNSW_SEARCH_EF`
+before building. Increasing `CHROMA_HNSW_SEARCH_EF` can improve nearest-neighbor
+recall at the cost of latency; changes take effect after rebuilding the
+collection. Overall retrieval quality also depends on the embeddings,
+chunking, lexical BM25 fusion, and reranking.
+
+## IVF-Flat
+
+To explicitly select the Faiss IVF-Flat backend or another directory:
+
+```bash
+RAG_EMBED_BATCH_SIZE=64 python src/rag.py build \
+  --output output/markdown --index-dir index-ivf --vector-index ivf
+```
+
+IVF-Flat stores full-precision vectors and uses inner product over normalized
+embeddings. Its centroid count is derived from the corpus size; the default
+`RAG_IVF_NPROBE=16` controls how many lists are searched and can be increased
+to trade latency for recall. Metadata-filtered queries scan all lists to
+preserve the existing page, domain, and table filter behavior. IVF builds omit
+the SpectRAG graph, and changed or deleted sources require a full rebuild.
+This backend is the default, but its current small-corpus build is not evidence
+of million-vector performance. Compare it with HNSW using the same judged
+queries and report recall, latency, and filter coverage separately.
 
 ## SpectRAG mode
 
@@ -89,6 +117,36 @@ document generation to call `docgen` directly and write a citation-grounded PDF
 under `documents/`. The standalone MCP server separately exposes a
 `create_document` tool. `src/chat_mcp.py` is a compatibility launcher for the
 same chat and CLI; it does not run a separate answer pipeline.
+
+## Structural reference enumeration
+
+Questions that enumerate explicit structural references (for example,
+"Which sections refer to Section 2.1?") automatically use the SQLite
+cross-reference index during normal chat retrieval. Mixed questions also
+retrieve their ordinary evidence and combine it with the indexed references.
+The structured lookup respects source, domain, and page filters, and returns
+up to 400 reference entries. The extractor recognizes explicit identifiers
+such as section, table, rule, and exhibit numbers; it does not claim complete
+coverage of informal mentions.
+
+Older indexes do not contain this table. Rebuild the index to populate it:
+
+```bash
+python src/rag.py build --output output/markdown
+```
+
+Until the index is populated for the requested corpus scope, chat continues
+with similarity retrieval and discloses that an enumeration may be
+incomplete. Once populated, a query with no matching structural references
+reports that result instead of substituting similarity matches. Inspect the
+extracted records with:
+
+```bash
+python src/rag.py xrefs --limit 50
+```
+
+Add `--source path/to/source.pdf` to inspect one source.
+
 You can also send a single question directly:
 
 ```bash
@@ -104,6 +162,12 @@ Available controls:
 - `--mmr-lambda`: relevance/diversity balance from 0 to 1 (default 0.7).
 - `--domain`, `--table`, and `--page`: restrict both retrieval channels.
 - `RAG_RERANKER_MODEL`: override the default cross-encoder model.
+- `RAG_MIN_RERANK_SCORE` and `RAG_MIN_RERANK_GAP`: flag retrievals with a
+  weak top score or a small top-to-fifth (or last available) score gap. The
+  default thresholds are `0.0` and `0.5`; flagged answers must disclose the
+  retrieval limitation. Selected chunks carry `low_confidence: true`, and
+  every reranked candidate set logs its top score and gap. Calibrate these
+  thresholds against judged queries.
 - `OPENROUTER_MODEL`: override the answer model.
 - `RAG_INDEX_DIR`: set the default index path.
 
@@ -120,16 +184,28 @@ The lexical index is built together with Chroma so queries do not download and
 rescore every document from the vector store. Rebuild both indexes after
 changing chunks or metadata. A missing lexical index is an error; run the build
 command rather than silently falling back to dense-only retrieval.
+Explicit source anchors are applied as filters to dense and lexical candidate
+retrieval; comparison selection preserves same-source evidence unless the
+query plan identifies multiple target sources.
 Each successful build writes `index/index_manifest.json` with the embedding
 model, vector dimension, index version, and chunk count. Dense queries verify
 these values before searching and ask for a rebuild if the manifest is missing
 or incompatible. Existing indexes without a manifest must be rebuilt once.
 
-The metadata domain currently comes from the first folder below
-`output/markdown` (for example, `financial`, `medical`, or `standards`). The
-reranker and diversity settings are starting defaults, not measured quality
-claims. Evaluate with labeled queries across each domain before tuning or
-shipping production thresholds.
+The corpus manifest uses `corpus_manifest_version: 1`. Each document entry
+contains a stable ID derived from its path relative to the Markdown output
+directory, its source, an optional title from the first Markdown H1, an
+optional domain label, chunk/page counts, the existing flat `sections` list,
+hierarchical `section_paths`, and table summaries (`table_id`, caption,
+headers, section path, and pages). Section paths and table summaries are
+bounded; the corresponding `*_truncated` flags indicate when an inventory
+exceeds its limit. The current domain label is inferred from the first
+subdirectory when available, but is optional metadata and is not required for
+indexing. Older indexes should be rebuilt to populate the full profile.
+
+The reranker and diversity settings are starting defaults, not measured
+quality claims. Evaluate with labeled queries across each domain before tuning
+or shipping production thresholds.
 Retrieved chunks retain their original metadata through normalization so
 table-row deduplication can use source, page, and character-span fields.
 Citation verification checks each source-page citation separately, including
@@ -149,20 +225,22 @@ an instruction prefix; search queries use the BGE query instruction. Prose is in
 same-section parents of up to 900 tokens. Search and reranking operate on child
 text, while answer context expands each selected child to its parent text.
 Table-row chunks include their caption, section, column headers, and row values;
-answer context uses the self-contained row rather than repeating the entire
-table for every selected row. Multiple rows from one table can therefore
-contribute evidence to the same answer. Rebuild the index after changing the
+when parent text is present, answer context uses the parent table rather than
+the individual row. Multiple rows from one table can therefore contribute
+evidence to the same answer. Rebuild the index after changing the
 embedding model or chunker; the build replaces the existing Chroma collection
 and graph.
 
 ## Retrieval-only evaluation
 
 To compare retrieval modes without OpenRouter generation calls, provide a JSON
-array of labeled queries with `id`, `type`, and `query` fields. Optionally add
-`expected_sources` and `expected_terms`; every listed source and term must be
-present in the retrieved chunks for that query to count as a hit. Queries marked
+array or JSONL file of labeled queries with `id`, `type`, and `query` fields.
+Optionally add `expected_sources`, `expected_terms`, and `expected_pages`; every
+listed expectation must be present in the retrieved chunks for that query to
+count as a hit. Use `expected_term_counts` to require repeated evidence such as
+the same percentage appearing in two table rows. Queries marked
 `"status": "blocked"` are retained in the set but excluded from scoring until
-their sources or gold evidence are available. For example:
+their gold evidence has been verified. For example:
 
 ```json
 [
@@ -174,6 +252,24 @@ their sources or gold evidence are available. For example:
     "expected_terms": ["47,310"]
   }
 ]
+```
+
+The medical-label regression set is in `eval.json` and contains 35 runnable
+cases, including a sparse-table case that requires two occurrences of `2%`.
+Five PROZAC cases have source-verified gold evidence; the remaining cases use
+the supplied provisional labels, so review their notes and verify gold values
+before treating their scores as authoritative. Validate the file without
+loading the index:
+
+```bash
+python scripts/eval_retrieval.py eval.json --validate-only
+```
+
+Run the scoreable cases against the available retrieval modes:
+
+```bash
+python scripts/eval_retrieval.py eval.json \
+  --modes hybrid spectrag logical --top-k 10 --out-dir .baseline/medical
 ```
 
 Compare hybrid, SpectRAG, and agentic retrieval, saving per-query results and
