@@ -17,6 +17,7 @@ from src.chat_rag import (
     build_context,
     diversify_candidates,
     is_comparison_query,
+    is_complex_logical_query,
     is_high_stakes_query,
     plan_logical_query,
     rerank_candidates,
@@ -819,6 +820,64 @@ class ChatRagTests(unittest.TestCase):
             ],
         )
         self.assertFalse(standalone.is_complex)
+
+    def test_multi_topic_list_queries_are_detected_and_decomposed(self) -> None:
+        monitoring_query = (
+            "What are all the monitoring requirements for IMBRUVICA patients, "
+            "covering hemorrhage, infections, and cytopenias?"
+        )
+        reporting_query = (
+            "What are all the reporting obligations for X, covering accuracy, "
+            "timeliness, and format?"
+        )
+        category_query = (
+            "List every disclosure required for entities in categories A, B, and C"
+        )
+        simple_queries = [
+            "What is the recommended dose of LIPITOR?",
+            "Summarize the CONTRAINDICATIONS section",
+            "What are all the patients?",
+        ]
+
+        self.assertTrue(is_complex_logical_query(monitoring_query))
+        self.assertTrue(is_complex_logical_query(reporting_query))
+        self.assertTrue(is_complex_logical_query(category_query))
+        for query in simple_queries:
+            with self.subTest(query=query):
+                self.assertFalse(is_complex_logical_query(query))
+
+        test_index = Path("test-index-dir-without-manifest")
+        monitoring_plan = plan_logical_query(
+            monitoring_query, use_llm=False, index_dir=test_index
+        )
+        category_plan = plan_logical_query(
+            category_query, use_llm=False, index_dir=test_index
+        )
+        with (
+            patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}),
+            patch("src.chat_rag._get_openrouter_client") as get_client,
+        ):
+            configured_plan = plan_logical_query(
+                monitoring_query, index_dir=test_index
+            )
+        get_client.assert_not_called()
+        self.assertEqual(
+            monitoring_plan.sub_queries,
+            [
+                "What are all the monitoring requirements for IMBRUVICA patients, covering hemorrhage?",
+                "What are all the monitoring requirements for IMBRUVICA patients, covering infections?",
+                "What are all the monitoring requirements for IMBRUVICA patients, covering cytopenias?",
+            ],
+        )
+        self.assertEqual(configured_plan.sub_queries, monitoring_plan.sub_queries)
+        self.assertEqual(
+            category_plan.sub_queries,
+            [
+                "List every disclosure required for entities in categories A?",
+                "List every disclosure required for entities in categories B?",
+                "List every disclosure required for entities in categories C?",
+            ],
+        )
 
     def test_planner_omits_unrelated_history_for_standalone_question(self) -> None:
         history = [{"query": "Earlier question", "answer": "Earlier answer"}]

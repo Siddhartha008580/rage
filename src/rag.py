@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from functools import lru_cache
 import hashlib
 import json
@@ -2753,9 +2754,10 @@ def build_index(
     utility_questions_path: Path | None = None,
     source_inventory: dict[str, dict[str, Any]] | None = None,
     completeness_audit: dict[str, Any] | None = None,
-    vector_index: str = "ivf",
+    vector_index: str = "hnsw",
 ) -> None:
     import numpy as np
+    build_started = time.time()
     if vector_index not in {"hnsw", "ivf"}:
         raise ValueError("vector_index must be either 'hnsw' or 'ivf'.")
     with _BUILD_LOCK, _index_file_lock(index_dir):
@@ -2879,6 +2881,21 @@ def build_index(
             if first_dim is not None
             else int(_embedding_model().get_sentence_embedding_dimension())
         )
+        if vector_index == "hnsw":
+            index_params = {
+                "space": hnsw_metadata.get("hnsw:space", "cosine"),
+                "M": hnsw_metadata.get("hnsw:M", 16),
+                "construction_ef": hnsw_metadata.get(
+                    "hnsw:construction_ef", 200
+                ),
+                "search_ef": hnsw_metadata.get("hnsw:search_ef", 100),
+            }
+        else:
+            index_params = {
+                "nlist": ivf_nlist,
+                "nprobe_default": ivf_nprobe,
+                "metric": "inner_product",
+            }
         manifest = {
             "embedding_model": EMBED_MODEL,
             "embedding_dimension": embedding_dimension,
@@ -2887,6 +2904,9 @@ def build_index(
             "vector_index": (
                 "faiss_ivf_flat" if vector_index == "ivf" else "chroma_hnsw"
             ),
+            "index_params": index_params,
+            "built_at": datetime.now(timezone.utc).isoformat(),
+            "build_duration_seconds": round(time.time() - build_started, 1),
             "ivf_nlist": ivf_nlist,
             "ivf_nprobe": ivf_nprobe,
             "sources": source_inventory or {},
@@ -4038,11 +4058,18 @@ def _query_faiss_ivf(
     domain: str | None,
     sources: list[str] | None,
     manifest: dict[str, Any],
+    query_started: float,
 ) -> list[dict[str, Any]]:
     import numpy as np
 
     index = _load_faiss_index(index_dir)
     if index.ntotal == 0:
+        elapsed_ms = round((time.time() - query_started) * 1000, 1)
+        print(
+            f"[query_index] backend=ivf nlist={index.nlist} nprobe=0 "
+            f"coverage=0.0 top_k={top_k} returned=0 latency_ms={elapsed_ms}",
+            flush=True,
+        )
         return []
     try:
         configured_nprobe = int(
@@ -4131,6 +4158,14 @@ def _query_faiss_ivf(
             if len(hits) >= top_k:
                 break
         if len(hits) >= top_k or candidate_count >= index.ntotal:
+            elapsed_ms = round((time.time() - query_started) * 1000, 1)
+            coverage = round(nprobe / index.nlist, 2) if index.nlist else 0.0
+            print(
+                f"[query_index] backend=ivf nlist={index.nlist} "
+                f"nprobe={nprobe} coverage={coverage} top_k={top_k} "
+                f"returned={len(hits)} latency_ms={elapsed_ms}",
+                flush=True,
+            )
             return hits
         candidate_count = min(index.ntotal, candidate_count * 2)
 
@@ -4146,6 +4181,7 @@ def query_index(
 ) -> list[dict[str, Any]]:
     if top_k <= 0:
         return []
+    query_started = time.time()
     query_embeddings = embed_texts([query])
     if not query_embeddings or not query_embeddings[0]:
         return []
@@ -4161,6 +4197,7 @@ def query_index(
             domain,
             sources,
             manifest,
+            query_started,
         )
     if vector_index != "chroma_hnsw":
         raise RuntimeError(
@@ -4191,6 +4228,17 @@ def query_index(
                 "metadata": metas_list[i] if i < len(metas_list) and metas_list[i] else {},
             }
         )
+    index_params = manifest.get("index_params", {})
+    if not isinstance(index_params, dict):
+        index_params = {}
+    elapsed_ms = round((time.time() - query_started) * 1000, 1)
+    print(
+        f"[query_index] backend=hnsw "
+        f"search_ef={index_params.get('search_ef', '?')} "
+        f"M={index_params.get('M', '?')} top_k={top_k} "
+        f"returned={len(hits)} latency_ms={elapsed_ms}",
+        flush=True,
+    )
     return hits
 
 
@@ -4245,7 +4293,7 @@ def cmd_build(
     vector_index: str | None = None,
 ) -> None:
     if vector_index is None:
-        vector_index = _existing_vector_index(index_dir) or "ivf"
+        vector_index = _existing_vector_index(index_dir) or "hnsw"
     print(f"[build] scanning {output_dir}")
     markdown_files = select_markdown_files(output_dir)
     candidate_count = sum(
@@ -4579,7 +4627,7 @@ def main() -> None:
     b.add_argument(
         "--vector-index",
         choices=("hnsw", "ivf"),
-        help="Dense vector backend (defaults to the existing index backend, or IVF-Flat for a new index).",
+        help="Dense vector backend (defaults to the existing index backend, or HNSW for a new index).",
     )
     a = sub.add_parser("add", help="Incrementally sync changed and removed sources.")
     a.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)

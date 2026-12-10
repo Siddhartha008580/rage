@@ -1,51 +1,45 @@
 {
   "status": "completed_with_errors",
-  "started_at": "2026-12-08T12:06:13.319915+00:00",
-  "finished_at": "2026-12-08T12:08:29.523343+00:00",
+  "started_at": "2026-12-10T09:26:02.457382+00:00",
+  "finished_at": "2026-12-10T09:26:54.905761+00:00",
   "records": [
     {
-      "source": "pi_onureg.pdf",
-      "source_sha256": "4b9b600577fd44858681784a1476d355f04e109f9fb845f06f4e557329a5ff03",
+      "source": "CFR-2023-title21-vol4.pdf",
+      "source_sha256": "127c949a862c1fcc85883d63655fd02c247582820f1c24d474cb9acb2c65072f",
       "format": ".pdf",
       "format_version": 40,
       "markdown": {
-        "status": "converted",
-        "format_version": 40,
-        "output": "output/markdown/pi_onureg--65fcd4ca04-4b9b600577fd-ocr-f97a73d4-table-ocria-fallback-ocria-v40.md",
-        "output_sha256": "cab644bb45b8b5d2bd5cff9e7a6d1f6a363eb9009732397e56d3f5e3ad7771d2",
-        "images": []
+        "status": "failed",
+        "error": "Docling and MinerU failed to produce Markdown for PDF page(s) 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, and 270 more; refusing to use the PyMuPDF text path"
       },
       "pdf_ocr": {
         "backend": "tesseract",
         "languages": "eng"
       },
       "docling": {
-        "enabled": true,
+        "enabled": false,
         "ocr": false,
         "available": true
       },
       "mineru": {
         "enabled": true,
         "available": true,
-        "tier": "standard",
+        "tier": "flash",
         "timeout_seconds": 300,
-        "max_pages": 20
+        "max_pages": 1
       },
       "pdf_table": {
         "backend": "ocria",
         "fallback": "ocria"
       },
-      "warnings": [
-        "Page 16 added OCR-only text from tesseract; verify recognized text against the source"
-      ],
-      "status": "converted_with_warnings"
+      "status": "failed"
     }
   ],
   "summary": {
     "discovered": 1,
     "reused": 0,
     "converted": 0,
-    "warnings": 1,
-    "failed": 0
+    "warnings": 0,
+    "failed": 1
   }
 }

@@ -57,7 +57,7 @@ PLANNER_MODEL = os.environ.get("RAG_PLANNER_MODEL", OPENROUTER_MODEL)
 RERANKER_MODEL = os.environ.get(
     "RAG_RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"
 )
-INDEX_DIR = Path(os.environ.get("RAG_INDEX_DIR", "index"))
+INDEX_DIR = Path(os.environ.get("RAG_INDEX_DIR", "index-hnsw"))
 TOP_K = 10
 CANDIDATE_K = 50
 RRF_K = 60
@@ -179,6 +179,24 @@ MULTI_ASPECT_RE = re.compile(
     r"(?P<first>.+?)\s+and\s+which\s+(?:(?P=noun)\s+)?"
     r"(?:(?:bear\s+)?on|(?:apply\s+)?to|govern|address|cover)\s+"
     r"(?P<second>.+?)(?:\?|$)",
+    re.IGNORECASE,
+)
+MULTI_TOPIC_LIST_RE = re.compile(
+    r"\b(?:all|every|full|complete|each)\b"
+    r"(?=.*\b(?:covering|including|for|about|regarding|involving|across|in)\b)"
+    r"(?=.*[\w'-]+(?:\s+[\w'-]+){0,3}\s*,\s*[\w'-]+(?:\s+[\w'-]+){0,3}"
+    r"(?:\s*,\s*[\w'-]+(?:\s+[\w'-]+){0,3})*\s*,?\s+"
+    r"(?:and|or)\s+[\w'-]+(?:\s+[\w'-]+){0,3}[?.!]*$)",
+    re.IGNORECASE | re.DOTALL,
+)
+MULTI_TOPIC_LIST_MARKER_RE = re.compile(
+    r"\b(?:covering|including|for|about|regarding|involving|across|in)\s+",
+    re.IGNORECASE,
+)
+MULTI_TOPIC_LIST_ITEMS_RE = re.compile(
+    r"[\w'-]+(?:\s+[\w'-]+){0,3}"
+    r"(?:\s*,\s*[\w'-]+(?:\s+[\w'-]+){0,3})+"
+    r"\s*,?\s+(?:and|or)\s+[\w'-]+(?:\s+[\w'-]+){0,3}",
     re.IGNORECASE,
 )
 TABLE_QUERY_RE = re.compile(
@@ -820,6 +838,8 @@ def route_mcp_tools(
     )
 def is_complex_logical_query(query: str, plan: QueryPlan | None = None) -> bool:
     q = query or ""
+    if _extract_multi_topic_subqueries(q):
+        return True
     q_count = q.count("?")
     if BRIDGE_QUERY_RE.search(q):
         return True
@@ -1166,8 +1186,11 @@ def _heuristic_decompose(
             target_sources=target_sources,
         )
     sub_queries: list[str] = []
+    multi_topic_subqueries = _extract_multi_topic_subqueries(query)
     multi_aspect = MULTI_ASPECT_RE.search(query)
-    if multi_aspect:
+    if multi_topic_subqueries:
+        sub_queries = multi_topic_subqueries
+    elif multi_aspect:
         noun = multi_aspect.group("noun")
         raw_verb = multi_aspect.group("verb").lower()
         verb = (
@@ -1256,6 +1279,35 @@ def _heuristic_decompose(
 def _needs_history_resolution(query: str) -> bool:
     """Only send conversation history to the planner for likely follow-ups."""
     return len(_tokens(query)) <= 6 or bool(HISTORY_REFERENCE_RE.search(query))
+def _extract_multi_topic_subqueries(query: str) -> list[str]:
+    if not MULTI_TOPIC_LIST_RE.search(query):
+        return []
+    for marker in reversed(list(MULTI_TOPIC_LIST_MARKER_RE.finditer(query))):
+        topics_text = query[marker.end() :].strip().rstrip("?.!")
+        if not MULTI_TOPIC_LIST_ITEMS_RE.fullmatch(topics_text):
+            continue
+        final_topic = re.search(
+            r"\s+(?:and|or)\s+([\w'-]+(?:\s+[\w'-]+){0,3})\s*$",
+            topics_text,
+            re.IGNORECASE,
+        )
+        if final_topic is None:
+            continue
+        preceding_topics = topics_text[: final_topic.start()].rstrip(" ,")
+        topics = [
+            *(topic.strip() for topic in preceding_topics.split(",")),
+            final_topic.group(1).strip(),
+        ]
+        if len(topics[0].split()) > 1 and all(
+            len(topic.split()) == 1 for topic in topics[1:]
+        ):
+            descriptor = " ".join(topics[0].split()[:-1])
+            topics[1:] = [f"{descriptor} {topic}" for topic in topics[1:]]
+        prefix = query[: marker.end()].rstrip()
+        return list(
+            dict.fromkeys(f"{prefix} {topic}?" for topic in topics)
+        )[:MAX_SUBQUERIES]
+    return []
 def plan_logical_query(
     query: str,
     *,
@@ -1267,6 +1319,8 @@ def plan_logical_query(
     """Analyze a query, resolve conversation history, extract anchors, and decompose conditions without inventing sources/sections."""
     resolve_history = bool(history) and _needs_history_resolution(query)
     looks_complex = is_complex_logical_query(query)
+    if not resolve_history and _extract_multi_topic_subqueries(query):
+        return _heuristic_decompose(query, index_dir=index_dir)
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not use_llm or not api_key or (not looks_complex and not resolve_history):
         return _heuristic_decompose(query, index_dir=index_dir)
