@@ -80,8 +80,13 @@ except ImportError:
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".xlsx"}
 CONVERSION_FORMAT_VERSION = 40
 PAGE_BREAK_PLACEHOLDER = "\n\n<!-- DOC_PAGE_BREAK -->\n\n"
-GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
-GROQ_IMAGE_BATCH_SIZE = 3
+FOUNDRY_VISION_MODEL = os.environ.get(
+    "FOUNDRY_VISION_MODEL", "gpt-5.4-nano"
+)
+FOUNDRY_BASE_URL = os.environ.get(
+    "FOUNDRY_BASE_URL", "https://placeholder.foundry.local"
+)
+FOUNDRY_IMAGE_BATCH_SIZE = 3
 DIAGRAM_CONFIDENCE_THRESHOLD = 0.55
 MAX_VISION_IMAGE_BYTES = 20 * 1024 * 1024
 MAX_VISION_BATCH_BYTES = 20 * 1024 * 1024
@@ -717,10 +722,10 @@ def _markdown_images_exist(
     return True
 
 
-# ----------------------------------------------------------- Groq vision (unchanged)
-def _normalize_groq_image_analysis(result: Any) -> dict[str, Any]:
+# ------------------------------------------------------ Foundry vision enrichment
+def _normalize_foundry_image_analysis(result: Any) -> dict[str, Any]:
     if not isinstance(result, dict):
-        raise ValueError("Groq image-analysis result was not a JSON object")
+        raise ValueError("Foundry image-analysis result was not a JSON object")
 
     confidence_value = result.get("confidence", 0)
     confidence = (
@@ -750,7 +755,7 @@ def _normalize_groq_image_analysis(result: Any) -> dict[str, Any]:
         mermaid = None
     description = result.get("description")
     if not isinstance(description, str) or not description.strip():
-        raise ValueError("Groq image-analysis response has no description")
+        raise ValueError("Foundry image-analysis response has no description")
     description = " ".join(description.split())[:1000]
     return {
         "is_diagram": is_diagram and confidence >= DIAGRAM_CONFIDENCE_THRESHOLD,
@@ -760,17 +765,17 @@ def _normalize_groq_image_analysis(result: Any) -> dict[str, Any]:
     }
 
 
-def _groq_images_analysis(
+def _foundry_images_analysis(
     image_paths: list[Path], client: Any
 ) -> list[dict[str, Any]]:
     import base64
     import mimetypes
 
     if not image_paths:
-        raise ValueError("At least one image is required for Groq analysis")
-    if len(image_paths) > GROQ_IMAGE_BATCH_SIZE:
+        raise ValueError("At least one image is required for Foundry analysis")
+    if len(image_paths) > FOUNDRY_IMAGE_BATCH_SIZE:
         raise ValueError(
-            f"Groq image batches cannot exceed {GROQ_IMAGE_BATCH_SIZE} images"
+            f"Foundry image batches cannot exceed {FOUNDRY_IMAGE_BATCH_SIZE} images"
         )
 
     prompt = (
@@ -801,7 +806,7 @@ def _groq_images_analysis(
             ]
         )
     response = client.chat.completions.create(
-        model=GROQ_VISION_MODEL,
+        model=FOUNDRY_VISION_MODEL,
         messages=[{"role": "user", "content": content}],
         temperature=0.1,
         max_completion_tokens=1500 * len(image_paths),
@@ -809,17 +814,17 @@ def _groq_images_analysis(
     )
     response_content = response.choices[0].message.content
     if not isinstance(response_content, str):
-        raise ValueError("Groq returned an empty image-analysis response")
+        raise ValueError("Foundry returned an empty image-analysis response")
     result = json.loads(response_content)
     if not isinstance(result, dict) or not isinstance(
         result.get("images"), list
     ):
-        raise ValueError("Groq image-analysis response has no images array")
+        raise ValueError("Foundry image-analysis response has no images array")
 
     analyses: dict[int, dict[str, Any]] = {}
     for image_result in result["images"]:
         if not isinstance(image_result, dict):
-            raise ValueError("Groq returned an invalid image-analysis entry")
+            raise ValueError("Foundry returned an invalid image-analysis entry")
         index = image_result.get("index")
         if (
             not isinstance(index, int)
@@ -828,15 +833,15 @@ def _groq_images_analysis(
             or index > len(image_paths)
             or index in analyses
         ):
-            raise ValueError("Groq returned an invalid or duplicate image index")
-        analyses[index] = _normalize_groq_image_analysis(image_result)
+            raise ValueError("Foundry returned an invalid or duplicate image index")
+        analyses[index] = _normalize_foundry_image_analysis(image_result)
     if len(analyses) != len(image_paths):
-        raise ValueError("Groq did not return an analysis for every image")
+        raise ValueError("Foundry did not return an analysis for every image")
     return [analyses[index] for index in range(1, len(image_paths) + 1)]
 
 
-def _groq_image_analysis(image_path: Path, client: Any) -> dict[str, Any]:
-    return _groq_images_analysis([image_path], client)[0]
+def _foundry_image_analysis(image_path: Path, client: Any) -> dict[str, Any]:
+    return _foundry_images_analysis([image_path], client)[0]
 
 
 # ---------------------------------------------------------------- PPTX render
@@ -957,20 +962,23 @@ def _enrich_markdown_images(
     if not image_matches:
         return markdown
 
-    if not os.environ.get("GROQ_API_KEY"):
+    if not os.environ.get("FOUNDRY_API_KEY"):
         warnings.append(
-            "Groq image enrichment is enabled but GROQ_API_KEY is unset; "
+            "Foundry image enrichment is enabled but FOUNDRY_API_KEY is unset; "
             "image links and source captions remain unchanged"
         )
         return markdown
 
     try:
-        from groq import Groq
+        from openai import OpenAI
 
-        client = Groq()
+        client = OpenAI(
+            api_key=os.environ["FOUNDRY_API_KEY"],
+            base_url=FOUNDRY_BASE_URL,
+        )
     except Exception as error:
         warnings.append(
-            f"Groq image enrichment could not be initialized: {error}; "
+            f"Foundry image enrichment could not be initialized: {error}; "
             "image descriptions were marked unavailable"
         )
         enriched: list[str] = []
@@ -989,7 +997,7 @@ def _enrich_markdown_images(
             ):
                 enriched.append(
                     "\n\n**Image description unavailable:** "
-                    "Groq client initialization failed."
+                    "Foundry client initialization failed."
                 )
             cursor = match.end()
         enriched.append(markdown[cursor:])
@@ -1040,10 +1048,10 @@ def _enrich_markdown_images(
 
     def analyze_batch(batch: list[Path]) -> None:
         try:
-            analyses = _groq_images_analysis(batch, client)
+            analyses = _foundry_images_analysis(batch, client)
             if len(analyses) != len(batch):
                 raise ValueError(
-                    "Groq returned the wrong number of image analyses"
+                    "Foundry returned the wrong number of image analyses"
                 )
             for image_path, analysis in zip(batch, analyses):
                 analysis_cache[image_path] = analysis
@@ -1056,7 +1064,7 @@ def _enrich_markdown_images(
     for image_path in pending_paths:
         image_size = image_path.stat().st_size
         if batch and (
-            len(batch) >= GROQ_IMAGE_BATCH_SIZE
+            len(batch) >= FOUNDRY_IMAGE_BATCH_SIZE
             or batch_bytes + image_size > MAX_VISION_BATCH_BYTES
         ):
             analyze_batch(batch)
@@ -1118,7 +1126,7 @@ def _enrich_markdown_images(
         try:
             cached_analysis = analysis_cache.get(image_path)
             if cached_analysis is None:
-                cached_analysis = _groq_image_analysis(image_path, client)
+                cached_analysis = _foundry_image_analysis(image_path, client)
                 analysis_cache[image_path] = cached_analysis
             if isinstance(cached_analysis, Exception):
                 raise cached_analysis
@@ -1126,7 +1134,7 @@ def _enrich_markdown_images(
         except Exception as error:
             notice = existing_fallback.group(0) if existing_fallback else (
                 "\n\n**Image description unavailable:** "
-                "Groq image analysis failed."
+                "Foundry image analysis failed."
             )
             enriched.append(match.group(0) + notice)
             analysis_cache[image_path] = error
@@ -1138,7 +1146,7 @@ def _enrich_markdown_images(
 
         addition = (
             f"\n\n**AI-generated image description "
-            f"(Groq; verify against image):** {analysis['description']}"
+            f"(Foundry; verify against image):** {analysis['description']}"
         )
         mermaid = analysis.get("mermaid")
         if analysis["is_diagram"] and isinstance(mermaid, str):
@@ -1152,7 +1160,7 @@ def _enrich_markdown_images(
     enriched.append(markdown[cursor:])
     if failed_images:
         warnings.append(
-            "Groq image enrichment failed or was skipped for "
+            "Foundry image enrichment failed or was skipped for "
             + ", ".join(failed_images)
             + "; original image links were retained"
         )
@@ -1162,7 +1170,7 @@ def _enrich_markdown_images(
 def _vision_enrichment_is_current(
     markdown: str, markdown_dir: Path
 ) -> bool:
-    if not os.environ.get("GROQ_API_KEY"):
+    if not os.environ.get("FOUNDRY_API_KEY"):
         return True
     for match in IMAGE_LINK_PATTERN.finditer(markdown):
         image_uri = _clean_image_uri(match.group(2))
@@ -4881,7 +4889,7 @@ def output_is_available(
     if (
         os.environ.get("ENABLE_DIAGRAM_CONVERSION", "").strip().lower()
         in {"1", "true", "yes"}
-        and os.environ.get("GROQ_API_KEY")
+        and os.environ.get("FOUNDRY_API_KEY")
         and not _vision_enrichment_is_current(
             markdown, markdown_path.parent
         )
