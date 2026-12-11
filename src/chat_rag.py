@@ -1569,13 +1569,22 @@ def _rerank_windows(candidate: dict[str, Any]) -> list[str]:
     step = max(400, RERANK_WINDOW_CHARS - RERANK_WINDOW_OVERLAP)
     pos = 0
     while pos < len(full_text) and len(windows) < MAX_WINDOWS_PER_CHUNK:
-        slice_text = full_text[pos : pos + RERANK_WINDOW_CHARS]
+        end = min(len(full_text), pos + RERANK_WINDOW_CHARS)
+        if end < len(full_text):
+            nl = full_text.rfind("\n", pos + step // 2, end)
+            if nl > pos:
+                end = nl + 1
+            else:
+                sp = full_text.rfind(" ", pos + step // 2, end)
+                if sp > pos:
+                    end = sp + 1
+        slice_text = full_text[pos:end]
         if pos > 0 and prefix and not slice_text.startswith(prefix[:20]):
             slice_text = f"{prefix}{slice_text}"
         windows.append(slice_text)
-        if pos + RERANK_WINDOW_CHARS >= len(full_text):
+        if end >= len(full_text):
             break
-        pos += step
+        pos = max(pos + step, end - RERANK_WINDOW_OVERLAP)
     return windows or [full_text]
 def _predict_pairs_cached(
     model: Any,
